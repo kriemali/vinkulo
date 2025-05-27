@@ -76,7 +76,7 @@ public class UsuarioDAO {
         return exists;
     }
 
-    public static Usuario getUsuarioById(int id) {
+    public static Usuario getUsuarioById(int id) { //PARA OBTENER USUARIO
         Usuario usuario = null;
         String sql = "SELECT id, username, password, fullname, email, \"FriendList\", \"PendingList\", \"SentList\", admin, foto_perfil FROM \"Usuario\" WHERE id = ?";
 
