@@ -1,4 +1,5 @@
 package com.social.Main.bo;
+
 import java.lang.*;
 import java.util.List;
 import java.sql.Array;
@@ -10,23 +11,19 @@ public class Usuario {
     private String password;
     private String fullname;
     private String email;
-    private Long[] Friendlist;    // Cambiado de List<Integer> a Long[]
-    private Long[] Pendinglist;   // Cambiado de List<Integer> a Long[]
-    private Long[] Sentlist;      // Cambiado de List<Integer> a Long[]
-    private Integer fotoperfil;   // Cambiado de int a Integer para manejar null
+    private Long[] Friendlist;
     private boolean admin;
+    private Integer fotoperfil;
 
-    public Usuario(int id, String username, String password, String fullname, String email, 
-                  Long[] Friendlist, Long[] Pendinglist, Long[] Sentlist,
-                  Integer fotoperfil, boolean admin) {
+
+    public Usuario(int id, String username, String password, String fullname, String email,
+                   Long[] Friendlist, Integer fotoperfil, boolean admin) {
         this.id = id;
         this.username = username;
         this.password = password;
         this.fullname = fullname;
         this.email = email;
         this.Friendlist = Friendlist;
-        this.Pendinglist = Pendinglist;
-        this.Sentlist = Sentlist;
         this.fotoperfil = fotoperfil;
         this.admin = admin;
     }
@@ -77,22 +74,6 @@ public class Usuario {
 
     public void setFriendlist(Long[] Friendlist) {
         this.Friendlist = Friendlist;
-    }
-
-    public Long[] getPendinglist() {
-        return Pendinglist;
-    }
-
-    public void setPendinglist(Long[] Pendinglist) {
-        this.Pendinglist = Pendinglist;
-    }
-
-    public Long[] getSentlist() {
-        return Sentlist;
-    }
-
-    public void setSentlist(Long[] Sentlist) {
-        this.Sentlist = Sentlist;
     }
 
     public Integer getFotoperfil() {
