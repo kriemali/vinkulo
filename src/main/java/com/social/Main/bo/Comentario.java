@@ -1,4 +1,5 @@
 package com.social.Main.bo;
+
 import java.util.List;
 import java.time.LocalDateTime;
 
@@ -6,18 +7,18 @@ public class Comentario {
     private int id;
     private int autor;
     private int publicacion;
-    private LocalDateTime f_creacion;
-    private boolean editado;
     private String contenido;
-    private List<Integer> likes;
+    private Long[] respuestas;
+    private LocalDateTime f_creacion;
+    private Long[] likes;
 
-    public Comentario(int id, int autor, int publicacion, LocalDateTime f_creacion, boolean editado, String contenido, List<Integer> likes) {
+    public Comentario(int id, int autor, int publicacion, LocalDateTime f_creacion, String contenido, Long[] respuestas, Long[] likes) {
         this.id = id;
         this.autor = autor;
         this.publicacion = publicacion;
         this.f_creacion = f_creacion;
-        this.editado = editado;
         this.contenido = contenido;
+        this.respuestas = respuestas;
         this.likes = likes;
     }
 
@@ -53,14 +54,6 @@ public class Comentario {
         this.f_creacion = f_creacion;
     }
 
-    public boolean isEditado() {
-        return editado;
-    }
-
-    public void setEditado(boolean editado) {
-        this.editado = editado;
-    }
-
     public String getContenido() {
         return contenido;
     }
@@ -69,11 +62,20 @@ public class Comentario {
         this.contenido = contenido;
     }
 
-    public List<Integer> getLikes() {
+    public Long[] getLikes() {
         return likes;
     }
 
-    public void setLikes(List<Integer> likes) {
+    public void setLikes(Long[] likes) {
         this.likes = likes;
+    }
+
+
+    public Long[] getRespuestas() {
+        return respuestas;
+    }
+
+    public void setRespuestas(Long[] respuestas) {
+        this.respuestas = respuestas;
     }
 }

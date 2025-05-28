@@ -9,7 +9,7 @@ public class UsuarioSrv {
         String username = usuario.getUsername();
         boolean existe = UsuarioDAO.usernameExists(username);
         if (!existe) {
-            userid = UsuarioDAO.crearUsuario(usuario);
+            userid = UsuarioDAO.insertUsuario(usuario);
         }
         return (userid);
     }
@@ -21,7 +21,7 @@ public class UsuarioSrv {
         }
 
         // Si el usuario existe, recuperarlo
-        Usuario usuario = UsuarioDAO.getUsuarioById(id);
+        Usuario usuario = UsuarioDAO.getbyId(id);
         return usuario;
     }
 }

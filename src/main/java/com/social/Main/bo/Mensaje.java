@@ -1,20 +1,20 @@
 package com.social.Main.bo;
+
 import java.time.LocalDateTime;
+
 public class Mensaje {
     private int id;
     private int emisor;
     private int receptor;
     private String contenido;
-    private LocalDateTime f_envio;
-    private boolean leido;
+    private LocalDateTime f_enviado;
 
-    public Mensaje(int id, int emisor, int receptor, String contenido, LocalDateTime f_envio, boolean leido) {
+    public Mensaje(int id, int emisor, int receptor, String contenido, LocalDateTime f_enviado) {
         this.id = id;
         this.emisor = emisor;
         this.receptor = receptor;
         this.contenido = contenido;
-        this.f_envio = f_envio;
-        this.leido = leido;
+        this.f_enviado = f_enviado;
     }
 
     public int getId() {
@@ -49,19 +49,11 @@ public class Mensaje {
         this.contenido = contenido;
     }
 
-    public LocalDateTime getF_envio() {
-        return f_envio;
+    public LocalDateTime getF_enviado() {
+        return f_enviado;
     }
 
-    public void setF_envio(LocalDateTime f_envio) {
-        this.f_envio = f_envio;
-    }
-
-    public boolean isLeido() {
-        return leido;
-    }
-
-    public void setLeido(boolean leido) {
-        this.leido = leido;
+    public void setF_enviado(LocalDateTime f_enviado) {
+        this.f_enviado = f_enviado;
     }
 }

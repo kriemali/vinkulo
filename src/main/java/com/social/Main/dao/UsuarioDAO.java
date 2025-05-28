@@ -9,7 +9,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public class UsuarioDAO {
-    public static int crearUsuario(Usuario usuario) {
+    public static int insertUsuario(Usuario usuario) {
         int idcreado = 0;
         String sql = "INSERT INTO USUARIO(username,password,fullname,email) VALUES (?,?,?,?)";
         try (Connection conn = Connect.getConnection();
@@ -58,7 +58,7 @@ public class UsuarioDAO {
 
     public static boolean userIdExists(int id) {
         boolean exists = false;
-        String sql = "SELECT COUNT(*) FROM \"Usuario\" WHERE id = ?";
+        String sql = "SELECT COUNT(*) FROM Usuario WHERE id = ?";
 
         try (Connection conn = Connect.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -76,9 +76,9 @@ public class UsuarioDAO {
         return exists;
     }
 
-    public static Usuario getUsuarioById(int id) {
+    public static Usuario getbyId(int id) { //PARA OBTENER USUARIO
         Usuario usuario = null;
-        String sql = "SELECT id, username, password, fullname, email, \"FriendList\", \"PendingList\", \"SentList\", admin, foto_perfil FROM \"Usuario\" WHERE id = ?";
+        String sql = "SELECT * FROM Usuario WHERE id=?";
 
         try (Connection conn = Connect.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -89,23 +89,11 @@ public class UsuarioDAO {
                 if (rs.next()) {
                     // Recuperar los arrays de la base de datos
                     Long[] friendList = null;
-                    Long[] pendingList = null;
-                    Long[] sentList = null;
 
                     // Obtener los arrays desde PostgreSQL
                     java.sql.Array sqlFriendList = rs.getArray("FriendList");
                     if (sqlFriendList != null) {
                         friendList = (Long[]) sqlFriendList.getArray();
-                    }
-
-                    java.sql.Array sqlPendingList = rs.getArray("PendingList");
-                    if (sqlPendingList != null) {
-                        pendingList = (Long[]) sqlPendingList.getArray();
-                    }
-
-                    java.sql.Array sqlSentList = rs.getArray("SentList");
-                    if (sqlSentList != null) {
-                        sentList = (Long[]) sqlSentList.getArray();
                     }
 
                     // Obtener foto_perfil como Integer para manejar null
@@ -122,8 +110,6 @@ public class UsuarioDAO {
                             rs.getString("fullname"),
                             rs.getString("email"),
                             friendList,
-                            pendingList,
-                            sentList,
                             fotoPerfil,
                             rs.getBoolean("admin")
                     );
