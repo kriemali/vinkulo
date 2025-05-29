@@ -118,7 +118,18 @@ public class UsuarioDAO {
         } catch (SQLException e) {
             System.out.println(e);
         }
-
         return usuario;
+    }
+    public static boolean deletebyId(int id) {
+        String sql = "DELETE FROM USUARIO WHERE id = ?";
+        try (Connection conn = Connect.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, id);
+            return stmt.executeUpdate() > 0; // Devuelve `true` si se eliminó la publicación
+        } catch (SQLException e) {
+            System.out.println("Error UsuarioDAO: " + e);
+            return false;
+        }
     }
 }
