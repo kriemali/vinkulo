@@ -74,7 +74,7 @@ public class UsuarioSrv {
     public void BorrarUsuario (int id){
         //Borrar toda relacion con este usuario: respuestas,comentarios,publicaciones,(Mensajes (emisor o receptor))
 
-        //Respuestas:
+        //Respuestas::
         int[] respuestas = RespuestaDAO.getbyAutor(id);
         Arrays.stream(respuestas).forEach(RespuestaDAO::deletebyId);
 
