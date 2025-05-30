@@ -7,6 +7,9 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 public class UsuarioDAO {
     public static int insertUsuario(Usuario usuario) {
@@ -127,6 +130,39 @@ public class UsuarioDAO {
 
             stmt.setInt(1, id);
             return stmt.executeUpdate() > 0; // Devuelve `true` si se eliminó la publicación
+        } catch (SQLException e) {
+            System.out.println("Error UsuarioDAO: " + e);
+            return false;
+        }
+    }
+
+    public static boolean updatebyId(int id, Map<String, Object> CamposActualizar) {
+        if (CamposActualizar.isEmpty()) {
+            return false; // No hay campos para actualizar
+        }
+
+        StringBuilder query = new StringBuilder("UPDATE USUARIO SET ");
+        List<Object> values = new ArrayList<>();
+
+        for (Map.Entry<String, Object> entry : CamposActualizar.entrySet()) {
+            query.append(entry.getKey()).append(" = ?, ");
+            values.add(entry.getValue());
+        }
+
+        // Eliminar la última coma y agregar la condición WHERE
+        query.setLength(query.length() - 2);
+        query.append(" WHERE id = ?");
+        values.add(id);
+
+        try (Connection conn = Connect.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(query.toString())) {
+
+            // Asignar valores dinámicos al `PreparedStatement`
+            for (int i = 0; i < values.size(); i++) {
+                stmt.setObject(i + 1, values.get(i));
+            }
+
+            return stmt.executeUpdate() > 0; // Retorna `true` si la actualización fue exitosa
         } catch (SQLException e) {
             System.out.println("Error UsuarioDAO: " + e);
             return false;

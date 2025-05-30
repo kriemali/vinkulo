@@ -5,6 +5,8 @@ import com.social.Main.srv.Connect;
 
 import java.sql.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 public class RespuestaDAO {
     /**
@@ -86,5 +88,33 @@ public class RespuestaDAO {
             System.out.println("Error ComentarioDAO: " + e);
             return false;
         }
+    }
+
+    /**
+     *
+     * @param idAutor
+     * @return RespuestasList[]
+     * Devuelve todas las respuestas que haya escrito
+     */
+    public static int[] getbyAutor(int idAutor) {
+        List<Integer> RespuestasList = new ArrayList<>();
+        String sql = "SELECT id FROM RESPUESTA WHERE autor = ?";
+
+        try (Connection conn = Connect.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, idAutor);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    RespuestasList.add(rs.getInt("id"));
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error PublicacionDAO: " + e);
+        }
+
+        // Convertir List<Integer> a int[]
+        return RespuestasList.stream().mapToInt(i -> i).toArray();
     }
 }
