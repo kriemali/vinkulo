@@ -71,20 +71,30 @@ public class UsuarioSrv {
             throw new RuntimeException("Error al actualizar la lista de amigos");
         }
     }
-    public void BorrarUsuario (int id){
-        //Borrar toda relacion con este usuario: respuestas,comentarios,publicaciones,(Mensajes (emisor o receptor))
-
-        //Respuestas::
+    public boolean BorrarUsuario(int id) {
+        boolean borrado = false;
+        
+        // 1. Borrar respuestas
         int[] respuestas = RespuestaDAO.getbyAutor(id);
-        Arrays.stream(respuestas).forEach(RespuestaDAO::deletebyId);
-
-        //Comentarios //todo hay que borrar todas las respuestas donde comentarioId sea el dado. Crear deletebycomentario en respuestaDAO
+        if (respuestas != null) {
+            Arrays.stream(respuestas).forEach(RespuestaDAO::deletebyId);
+        }
+        
+        // 2. Borrar comentarios (incluye borrar las respuestas de cada comentario)
         int[] comentarios = ComentarioDAO.getbyAutor(id);
-        //Arrays.stream(comentarios).forEach(ComentarioSrv::borrarComentario);
-
-        //Publicaciones //todo hay que borrar todos los comentarios donde publicacionid sea el dado. Creardeletebypublicacion en ComentarioDAO
+        if (comentarios != null) {
+            Arrays.stream(comentarios).forEach(ComentarioSrv::BorrarComentario);
+        }
+        
+        // 3. Borrar publicaciones (incluye borrar los comentarios de cada publicación)
         int[] publicaciones = PublicacionDAO.getbyAutor(id);
-        //Arrays.stream(publicaciones).forEach(PublicacionSrv::borrarPublicacion);
-
+        if (publicaciones != null) {
+            Arrays.stream(publicaciones).forEach(PublicacionSrv::BorrarPublicacion);
+        }
+        
+        // 4. Finalmente borrar el usuario
+        borrado = UsuarioDAO.deletebyId(id);
+        
+        return borrado;
     }
 }
