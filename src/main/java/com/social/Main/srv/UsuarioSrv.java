@@ -2,6 +2,7 @@ package com.social.Main.srv;
 
 import com.social.Main.bo.*;
 import com.social.Main.dao.*;
+import com.social.Main.srv.*;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -10,7 +11,12 @@ import java.util.List;
 import java.util.Map;
 
 public class UsuarioSrv {
-
+    /**
+     *
+     * @param usuario
+     * @return userid
+     * Comprueba que no exista el usuario por nombre de usuario, en caso afirmativo lo crea y devuelve el id del usuario creado.
+     */
     public int crearUsuario(Usuario usuario) {
         int userid = 0;
         String username = usuario.getUsername();
@@ -24,6 +30,12 @@ public class UsuarioSrv {
         return (userid);
     }
 
+    /**
+     *
+     * @param id
+     * @return Usuario usuario
+     * Comprueba si existe el usuario, en caso postivo devuelve un objeto usuario con toda la información de este.
+     */
     public Usuario RecuperarUsuarioPorId(int id) {
         Usuario usuario = null;
         // Verificar primero si el usuario existe
@@ -36,6 +48,12 @@ public class UsuarioSrv {
         }
     }
 
+    /**
+     *
+     * @param idSolicita
+     * @param idRecibe
+     * Se encarga de hacer que el usuario solicitante siga al receptor metiendo el id del receptor en la lista de amigos del solicitante
+     */
     public void SeguirPersona(int idSolicita, int idRecibe) {
         Usuario usuario = UsuarioDAO.getbyId(idSolicita);
         boolean existeReceptor = UsuarioDAO.userIdExists(idRecibe);
@@ -71,30 +89,55 @@ public class UsuarioSrv {
             throw new RuntimeException("Error al actualizar la lista de amigos");
         }
     }
+
+    /**
+     *
+     * @param id
+     * @return borrado (t/f)
+     * Borra primero lo relacionado con el usuario y posteriormente lo borra él
+     */
     public boolean BorrarUsuario(int id) {
         boolean borrado = false;
-        
+
         // 1. Borrar respuestas
         int[] respuestas = RespuestaDAO.getbyAutor(id);
         if (respuestas != null) {
             Arrays.stream(respuestas).forEach(RespuestaDAO::deletebyId);
         }
-        
+
         // 2. Borrar comentarios (incluye borrar las respuestas de cada comentario)
         int[] comentarios = ComentarioDAO.getbyAutor(id);
         if (comentarios != null) {
             Arrays.stream(comentarios).forEach(ComentarioSrv::BorrarComentario);
         }
-        
+
         // 3. Borrar publicaciones (incluye borrar los comentarios de cada publicación)
         int[] publicaciones = PublicacionDAO.getbyAutor(id);
         if (publicaciones != null) {
             Arrays.stream(publicaciones).forEach(PublicacionSrv::BorrarPublicacion);
         }
-        
+        //todo Borrar todos los mensajes que haya escrito o recibido este usuario
+
         // 4. Finalmente borrar el usuario
         borrado = UsuarioDAO.deletebyId(id);
-        
+
         return borrado;
+    }
+
+    /**
+     *
+     * @param idUsuario
+     * @param nuevaFoto
+     * @return realizado (t/f)
+     * Almacena la imagen en cuestión en la base de datos y después la asigna al usuario.
+     */
+    public boolean cambiarFotoPerfil(int idUsuario, Imagen nuevaFoto) {
+        //Almacenamos la imagen en la base de datos.
+        int idimagen = ImagenSrv.InsertarImagen(nuevaFoto.getContenido());
+        long idimagenlong = idimagen;
+        Map<String, Object> camposActualizar = new HashMap<>();
+        camposActualizar.put("foto_perfil", idimagenlong);
+        boolean realizado = UsuarioDAO.updatebyId(idUsuario, camposActualizar);
+        return realizado;
     }
 }

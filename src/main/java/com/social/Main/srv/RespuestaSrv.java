@@ -51,4 +51,11 @@ public class RespuestaSrv {
         }
         return creado;
     }
+
+    public static boolean BorrarRespuesta(int idRespuesta){
+        boolean borrada = RespuestaDAO.deletebyId(idRespuesta);
+        return borrada;
+    }
+
+    //todo recuperarPorAutor
 }

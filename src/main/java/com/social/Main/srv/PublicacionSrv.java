@@ -27,4 +27,16 @@ public class PublicacionSrv {
 
         return borrado;
     }
+
+    public static int crearPublicacion(Publicacion publicacion){
+        int idpublicacion = PublicacionDAO.insertPublicacion(publicacion);
+        return idpublicacion;
+    }
+
+    public static Publicacion recuperarPublicacionporId(int idpublicacion){
+        Publicacion publicacion = PublicacionDAO.getbyId(idpublicacion);
+        return publicacion;
+    }
+
+    //todo recuperarPorAutor
 }

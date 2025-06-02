@@ -4,6 +4,9 @@ package com.social.Main.srv;
 import com.social.Main.bo.*;
 import com.social.Main.dao.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 
 public class ComentarioSrv {
     /**
@@ -77,4 +80,22 @@ public class ComentarioSrv {
         }
         return creado;
     }
-}
+
+    public static Comentario RecuperarPorId(int idComentario){
+        Comentario comentario = ComentarioDAO.getbyId(idComentario);
+        return comentario;
+    }
+
+    public static List<Comentario> RecuperarPorAutor(int idAutor){
+        //Obtenemos la lista de id de cada comentario escrito por el autor idAutor
+        int[] ListaIdComentario = ComentarioDAO.getbyAutor(idAutor);
+        //
+        List<Comentario> comentarios = new ArrayList<>();
+        //Creamos una lista de objetos comentarios que contiene los datos de cada comentario
+        for (int idcomentario:ListaIdComentario){
+            comentarios.add(ComentarioSrv.RecuperarPorId(idcomentario));
+        }
+        //Devolvemos la nueva lista de comentarios
+        return comentarios;
+    }
+ }
