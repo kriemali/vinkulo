@@ -108,15 +108,17 @@ public class UsuarioSrv {
         // 2. Borrar comentarios (incluye borrar las respuestas de cada comentario)
         int[] comentarios = ComentarioDAO.getbyAutor(id);
         if (comentarios != null) {
-            Arrays.stream(comentarios).forEach(ComentarioSrv::BorrarComentario);
+            Arrays.stream(comentarios).forEach(ComentarioSrv::borrarComentario);
         }
 
         // 3. Borrar publicaciones (incluye borrar los comentarios de cada publicación)
         int[] publicaciones = PublicacionDAO.getbyAutor(id);
         if (publicaciones != null) {
-            Arrays.stream(publicaciones).forEach(PublicacionSrv::BorrarPublicacion);
+            Arrays.stream(publicaciones).forEach(PublicacionSrv::borrarPublicacion);
         }
-        //todo Borrar todos los mensajes que haya escrito o recibido este usuario
+
+        // 4. Borrar mensajes escritos o recibidos por este usuario
+        boolean borrarMensajes = MensajeDAO.deleteAll(id);
 
         // 4. Finalmente borrar el usuario
         borrado = UsuarioDAO.deletebyId(id);
@@ -140,4 +142,5 @@ public class UsuarioSrv {
         boolean realizado = UsuarioDAO.updatebyId(idUsuario, camposActualizar);
         return realizado;
     }
+
 }

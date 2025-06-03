@@ -9,13 +9,14 @@ import java.util.List;
 
 
 public class ComentarioSrv {
+
     /**
      * 
      * @param id
      * @return borrado(t/f)
      * Borra todas las respuestas de un comentario y posteriormente borra el comentario en cuestión
      */
-    public static boolean BorrarComentario(int id){
+    public static boolean borrarComentario(int id){
         boolean borrado = false;
         Comentario comentario = ComentarioDAO.getbyId(id);
         //Borrar todas las respuestas asignadas a este comentario
@@ -45,8 +46,7 @@ public class ComentarioSrv {
         //Primero creamos el comentario en cuestión
         int idComentario = ComentarioDAO.insertComentario(comentario);
         if (idComentario == 0){
-            new RuntimeException("ComentarioSrv: No se ha creado el comentario");
-            return false;
+            throw new RuntimeException("ComentarioSrv: No se ha creado el comentario");
         }
         //Si se consigue crear el comentario, este ahora se asigna a la publicacion
         Publicacion publicacion = PublicacionDAO.getbyId(idPublicacion);
@@ -74,28 +74,39 @@ public class ComentarioSrv {
         creado = PublicacionDAO.updatebyId(idPublicacion, camposActualizar);
 
         if (!creado){
-            boolean borrar = ComentarioDAO.deletebyId(idComentario);
-            new RuntimeException("Se creo el comentario pero no se anadio correctamente asi que se hizo rollback");
-            return creado;
+            ComentarioDAO.deletebyId(idComentario);
+            throw new RuntimeException("Se creo el comentario pero no se anadio correctamente asi que se hizo rollback");
         }
         return creado;
     }
 
-    public static Comentario RecuperarPorId(int idComentario){
+    /**
+     *
+     * @param idComentario
+     * @return Comentario comentario
+     * Devuelve el comentario en cuestión, todos sus datos.
+     */
+    public static Comentario recuperarPorId(int idComentario){
         Comentario comentario = ComentarioDAO.getbyId(idComentario);
         return comentario;
     }
 
-    public static List<Comentario> RecuperarPorAutor(int idAutor){
+    /**
+     *
+     * @param idAutor
+     * @return Lista de comentarios
+     * Devuelve una lista con todos los comentarios de los que idAutor es autor.
+     */
+    public static List<Comentario> recuperarPorAutor(int idAutor){
         //Obtenemos la lista de id de cada comentario escrito por el autor idAutor
         int[] ListaIdComentario = ComentarioDAO.getbyAutor(idAutor);
         //
         List<Comentario> comentarios = new ArrayList<>();
         //Creamos una lista de objetos comentarios que contiene los datos de cada comentario
         for (int idcomentario:ListaIdComentario){
-            comentarios.add(ComentarioSrv.RecuperarPorId(idcomentario));
+            comentarios.add(ComentarioSrv.recuperarPorId(idcomentario));
         }
-        //Devolvemos la nueva lista de comentarios
+        //Devolvemos la nueva lista
         return comentarios;
     }
  }

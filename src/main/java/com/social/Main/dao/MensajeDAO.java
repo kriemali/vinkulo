@@ -118,4 +118,23 @@ public class MensajeDAO {
         }
         return mensajes;
     }
+
+    /**
+     *
+     * @param idUsuario
+     * @return true/false
+     * Borra todos los mensajes para un usuario, tanto los mandados como recibidos.
+     */
+    public static boolean deleteAll(int idUsuario){
+        String sql = "DELETE FROM MENSAJE WHERE Emisor = ? OR Receptor = ?;";
+        try (Connection conn = Connect.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, idUsuario);
+            return stmt.executeUpdate() > 0; // Devuelve `true` si se eliminó al menos una fila.
+        } catch (SQLException e) {
+            System.out.println("Error MensajeDAO: " + e);
+            return false;
+        }
+    }
 }
