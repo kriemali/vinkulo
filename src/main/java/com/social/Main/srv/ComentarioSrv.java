@@ -1,4 +1,101 @@
 package com.social.Main.srv;
 
+
+import com.social.Main.bo.*;
+import com.social.Main.dao.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
+
 public class ComentarioSrv {
-}
+    /**
+     * 
+     * @param id
+     * @return borrado(t/f)
+     * Borra todas las respuestas de un comentario y posteriormente borra el comentario en cuestión
+     */
+    public static boolean BorrarComentario(int id){
+        boolean borrado = false;
+        Comentario comentario = ComentarioDAO.getbyId(id);
+        //Borrar todas las respuestas asignadas a este comentario
+        Long[] respuestas = comentario.getRespuestas();
+        if (respuestas != null){
+            for (Long idRespuesta : respuestas){
+                int idInt = idRespuesta.intValue();
+                RespuestaDAO.deletebyId(idInt);
+            }
+        }
+        
+        //Finalmente borramos el comentario actual
+        borrado = ComentarioDAO.deletebyId(id);
+        
+        return borrado;
+    }
+
+    /**
+     *
+     * @param idPublicacion
+     * @param comentario
+     * @return Creado (T/F)
+     * Primero crea el comentario, después añade el id de este en la lista de comentarios que tiene la publicacion.
+     */
+    public static boolean Comentar(int idPublicacion, Comentario comentario){
+        boolean creado = false;
+        //Primero creamos el comentario en cuestión
+        int idComentario = ComentarioDAO.insertComentario(comentario);
+        if (idComentario == 0){
+            new RuntimeException("ComentarioSrv: No se ha creado el comentario");
+            return false;
+        }
+        //Si se consigue crear el comentario, este ahora se asigna a la publicacion
+        Publicacion publicacion = PublicacionDAO.getbyId(idPublicacion);
+        Long[] comentarios = publicacion.getComentarios();
+        
+        // Añadir el nuevo comentario a la lista de comentarios de la publicación
+        Long idComentarioLong = Long.valueOf(idComentario);
+        Long[] nuevosComentarios;
+        
+        if (comentarios == null) {
+            // Si no hay comentarios previos, crear un nuevo array con este comentario
+            nuevosComentarios = new Long[1];
+            nuevosComentarios[0] = idComentarioLong;
+        } else {
+            // Si ya hay comentarios, crear un nuevo array con espacio para uno más
+            nuevosComentarios = new Long[comentarios.length + 1];
+            System.arraycopy(comentarios, 0, nuevosComentarios, 0, comentarios.length);
+            nuevosComentarios[comentarios.length] = idComentarioLong;
+        }
+        
+        // Actualizar la publicación con el nuevo array de comentarios
+        java.util.Map<String, Object> camposActualizar = new java.util.HashMap<>();
+        camposActualizar.put("comments", nuevosComentarios);
+        
+        creado = PublicacionDAO.updatebyId(idPublicacion, camposActualizar);
+
+        if (!creado){
+            boolean borrar = ComentarioDAO.deletebyId(idComentario);
+            new RuntimeException("Se creo el comentario pero no se anadio correctamente asi que se hizo rollback");
+            return creado;
+        }
+        return creado;
+    }
+
+    public static Comentario RecuperarPorId(int idComentario){
+        Comentario comentario = ComentarioDAO.getbyId(idComentario);
+        return comentario;
+    }
+
+    public static List<Comentario> RecuperarPorAutor(int idAutor){
+        //Obtenemos la lista de id de cada comentario escrito por el autor idAutor
+        int[] ListaIdComentario = ComentarioDAO.getbyAutor(idAutor);
+        //
+        List<Comentario> comentarios = new ArrayList<>();
+        //Creamos una lista de objetos comentarios que contiene los datos de cada comentario
+        for (int idcomentario:ListaIdComentario){
+            comentarios.add(ComentarioSrv.RecuperarPorId(idcomentario));
+        }
+        //Devolvemos la nueva lista de comentarios
+        return comentarios;
+    }
+ }

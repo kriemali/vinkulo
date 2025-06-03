@@ -4,7 +4,7 @@ import com.social.Main.dao.ImagenDAO;
 import com.social.Main.bo.*;
 
 public class ImagenSrv {
-    public int InsertarImagen(byte[] imagen){ //Para añadir imagen a la base de datos
+    public static int InsertarImagen(byte[] imagen){ //Para añadir imagen a la base de datos
         int id = ImagenDAO.insertarImagen(imagen);
         return id;
     }
