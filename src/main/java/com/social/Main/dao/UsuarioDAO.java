@@ -123,6 +123,7 @@ public class UsuarioDAO {
         }
         return usuario;
     }
+
     public static boolean deletebyId(int id) {
         String sql = "DELETE FROM USUARIO WHERE id = ?";
         try (Connection conn = Connect.getConnection();
@@ -169,16 +170,48 @@ public class UsuarioDAO {
         }
     }
 
-    public boolean validarUsuario(String username, String password){
-        String sql = "SELECT * FROM Usuario WHERE USERNAME =  ? AND CONTRASENA = ?";
-        Usuario usuario = new Usuario('id', 'username','password', 'fullname', 'email', );
-        try (Connection connection = DatabaseConnection.getConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, username);
-            statement.setString(2, password);
-            try (ResultSet resultSet = statement.executeQuery()) {
-                return
-                return
+    public static Usuario getByUsername(String username){
+        Usuario usuario = null;
+        String sql = "SELECT * FROM Usuario WHERE username=?";
+
+        try (Connection conn = Connect.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, username);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    // Recuperar los arrays de la base de datos
+                    Long[] friendList = null;
+
+                    // Obtener los arrays desde PostgreSQL
+                    java.sql.Array sqlFriendList = rs.getArray("FriendList");
+                    if (sqlFriendList != null) {
+                        friendList = (Long[]) sqlFriendList.getArray();
+                    }
+
+                    // Obtener foto_perfil como Integer para manejar null
+                    Integer fotoPerfil = null;
+                    if (rs.getObject("foto_perfil") != null) {
+                        fotoPerfil = rs.getInt("foto_perfil");
+                    }
+
+                    // Crear el objeto Usuario con todos los datos
+                    usuario = new Usuario(
+                            rs.getInt("id"),
+                            rs.getString("username"),
+                            rs.getString("password"),
+                            rs.getString("fullname"),
+                            rs.getString("email"),
+                            friendList,
+                            fotoPerfil,
+                            rs.getBoolean("admin")
+                    );
+                }
             }
+        } catch (SQLException e) {
+            System.out.println(e);
         }
+        return usuario;
     }
 }

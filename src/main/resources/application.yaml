@@ -1,0 +1,21 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/postgres
+    username: postgres
+    password: 2263
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update    # Opciones: validate | update | create | create-drop
+    show-sql: true        # Para ver las sentencias SQL en consola
+    properties:
+      hibernate:
+        format_sql: true  # Formatea el SQL para mejor lectura
+
+server:
+  port: 8080             # Puerto donde se ejecuta tu app (opcional)
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG

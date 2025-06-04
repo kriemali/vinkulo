@@ -2,21 +2,22 @@ package com.social.Main.srv;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import javax.sql.DataSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import java.sql.Connection;
+import java.sql.SQLException;
 
+@Component
 public class Connect {
-    private static final String URL = "jdbc:postgresql://localhost:5433/postgres";
-    private static final String USER = "postgres";
-    private static final String PASSWORD = "2263";
+    private static DataSource dataSource;
 
-    static {
-        try {
-            Class.forName("org.postgresql.Driver"); // load the driver class
-        } catch (ClassNotFoundException e) {
-            e.printStackTrace();
-        }
+    @Autowired
+    public Connect(DataSource dataSource) {
+        Connect.dataSource = dataSource;
     }
 
     public static Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(URL, USER, PASSWORD);
+        return dataSource.getConnection();
     }
 }

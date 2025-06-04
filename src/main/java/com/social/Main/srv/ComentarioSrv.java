@@ -109,4 +109,6 @@ public class ComentarioSrv {
         //Devolvemos la nueva lista
         return comentarios;
     }
+
+    //todo recuperarporPublicacion (leer la lista de comentarios de una publicacion y recuperarlos todos uno por uno)
  }

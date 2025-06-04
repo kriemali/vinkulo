@@ -3,6 +3,7 @@ package com.social.Main.srv;
 import com.social.Main.bo.*;
 import com.social.Main.dao.*;
 import com.social.Main.srv.*;
+import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -10,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@Service
 public class UsuarioSrv {
     /**
      *
@@ -143,9 +145,18 @@ public class UsuarioSrv {
         return realizado;
     }
 
-    public Usuario validarUsuario(String username, String passsword){
-        return UsuarioDAO.validarUsuario(username, passsword);
+    public boolean validarUsuario(String username, String password){
+        boolean valido = false;
+        Usuario usuario = UsuarioDAO.getByUsername(username);
+        if (username.equals(usuario.getUsername()) && password.equals(usuario.getPassword())){
+            valido = true;
+        }
+        return valido;
     }
 
+    public Usuario RecuperarPorUsuario(String username){
+        Usuario usuario = UsuarioDAO.getByUsername(username);
+        return usuario;
+    }
 
 }
