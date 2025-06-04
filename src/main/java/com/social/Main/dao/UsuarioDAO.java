@@ -168,4 +168,17 @@ public class UsuarioDAO {
             return false;
         }
     }
+
+    public boolean validarUsuario(String username, String password){
+        String sql = "SELECT * FROM Usuario WHERE USERNAME =  ? AND CONTRASENA = ?";
+        Usuario usuario = new Usuario('id', 'username','password', 'fullname', 'email', );
+        try (Connection connection = DatabaseConnection.getConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, username);
+            statement.setString(2, password);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return
+                return
+            }
+        }
+    }
 }

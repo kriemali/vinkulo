@@ -143,4 +143,9 @@ public class UsuarioSrv {
         return realizado;
     }
 
+    public Usuario validarUsuario(String username, String passsword){
+        return UsuarioDAO.validarUsuario(username, passsword);
+    }
+
+
 }
