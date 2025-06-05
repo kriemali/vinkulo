@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS USUARIO (
 	id serial UNIQUE,
 	username varchar(255) NOT NULL UNIQUE,
-	password bytea NOT NULL,
+	password varchar(255) NOT NULL,
 	fullname varchar(100) NOT NULL,
 	email varchar(255) NOT NULL,
 	FriendList bigint[] DEFAULT '{}',

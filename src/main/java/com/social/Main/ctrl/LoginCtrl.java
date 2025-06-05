@@ -10,7 +10,6 @@ import jakarta.servlet.http.HttpSession;
 
 
 @Controller
-@RequestMapping("/login")
 public class LoginCtrl {
 
     @Autowired
