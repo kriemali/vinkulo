@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social App</title>
+</head>
+<body>
+<div class="main-container">
+    <!-- Contenedor principal de publicaciones -->
+    <div class="publicaciones">
+
+        <!-- Publicación 1 -->
+        <div class="publicacion">
+            <!-- Información del autor y fecha -->
+            <div class="publicacion-cabecera">
+                <div class="publicacion-autor">{{publicacion.autor}}</div>
+                <div class="publicacion-fecha">{{publicacion.f_creacion}}</div>
+            </div>
+
+            <!-- Imagen de la publicación -->
+            <div class="publicacion-imagen">
+                <img src="ruta_imagen/{{publicacion.imagen}}.jpg" alt="Imagen publicación">
+            </div>
+
+            <!-- Contenido textual de la publicación -->
+            <div class="publicacion-contenido">
+                {{publicacion.content}}
+            </div>
+
+            <!-- Botón de me gusta y contador -->
+            <div class="publicacion-acciones">
+                <button class="boton-like">Me gusta</button>
+                <span class="contador-likes">{{publicacion.likes.length}} likes</span>
+            </div>
+
+            <!-- Sección de comentarios -->
+            <div class="publicacion-comentarios">
+                <h4>Comentarios</h4>
+                <div class="comentario">{{publicacion.comentarios[0]}}</div>
+                <div class="comentario">{{publicacion.comentarios[1]}}</div>
+                <div class="comentario">{{publicacion.comentarios[2]}}</div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

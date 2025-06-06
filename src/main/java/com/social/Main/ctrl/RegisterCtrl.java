@@ -1,6 +1,7 @@
 package com.social.Main.ctrl;
 
 import com.social.Main.bo.*;
+import com.social.Main.dao.ImagenDAO;
 import com.social.Main.srv.*;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,22 +15,36 @@ import java.util.ArrayList;
 public class RegisterCtrl {
 
     @Autowired
-    private UsuarioSrv usurv;
+    private UsuarioSrv ususrv;
 
-    //todo crear la logica para tambien poner una foto de perfil al crear el usuario, crear respuestas correctas y labels de errores por si los hay.
     @PostMapping("/register")
-    public String RegistrarUsuario(String username, String password, String fullname, String email, byte[] PP, HttpSession session, Model model){
+    public String RegistrarUsuario(String username, String password, String fullname, String email,
+                                   String profileImage, HttpSession session, Model model){
         Long[] friendlistVacia = new Long[0];
         Usuario usuario = new Usuario(0,username,password,fullname,email,friendlistVacia,null,false);
-        int nuevoUsuarioId = usurv.crearUsuario(usuario);
+        int nuevoUsuarioId = ususrv.crearUsuario(usuario);
+
         if (nuevoUsuarioId != 0){
-            usuario = usurv.RecuperarUsuarioPorId(nuevoUsuarioId);
+            usuario = ususrv.RecuperarUsuarioPorId(nuevoUsuarioId);
             session.setAttribute("UsuarioActual", usuario);
+
+            // Procesamos la imagen utilizando nuestra nueva función
+            Imagen imagen = ImagenSrv.procesarImagen(profileImage);
+
+            if (imagen != null) {
+                boolean fotoperfil = ususrv.cambiarFotoPerfil(usuario.getId(), imagen);
+
+                if (fotoperfil) {
+                    System.out.println("Foto de perfil actualizada correctamente");
+                } else {
+                    System.out.println("No se pudo actualizar la foto de perfil");
+                }
+            }
+
             return "Usuario " + usuario.getUsername() + " creado, con Id: " + usuario.getId();
         }
         else{
             return "Usuario no pudo ser creado";
         }
     }
-
 }

@@ -3,6 +3,27 @@
 <head>
     <title>Registrarse</title>
     <meta charset="UTF-8">
+    <style>
+        .image-upload {
+            margin: 15px 0;
+        }
+        .image-preview {
+            max-width: 200px;
+            max-height: 200px;
+            margin-top: 10px;
+            display: none;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 5px;
+        }
+        .upload-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+    </style>
+    <!-- Incluimos nuestro archivo de utilidades -->
+    <script src="/js/script.js"></script>
 </head>
 <body>
 <h2>Registrarse</h2>
@@ -10,29 +31,54 @@
     Usuario ya existe
 </div>
 
-
-<form action="/register" method="post">
+<!-- Cambiamos el formulario para que soporte la carga de archivos -->
+<form action="/register" method="post" enctype="multipart/form-data" id="registerForm">
     <label>Usuario:</label>
     <input type="text" name="username" required><br><br>
+
     <label>Contraseña:</label>
     <input type="password" name="password" required><br><br>
+
     <label>Nombre Completo:</label>
     <input type="text" name="fullname" required><br><br>
+
     <label>Correo:</label>
-    <input type="text" name="email" required><br><br>
-    <button type="submit">Registrarse</button>
+    <input type="email" name="email" required><br><br>
+
+    <!-- Sección para la carga de imagen -->
+    <div class="image-upload">
+        <label class="upload-label">Foto de perfil:</label>
+        <input type="file" name="profileImageFile" id="profileImage" accept="image/*">
+        <!-- Campo oculto para almacenar el array de bytes -->
+        <input type="hidden" name="profileImage" id="profileImageBytes">
+        <p style="font-size: 0.8em; color: #666;">Selecciona una imagen para tu perfil (opcional)</p>
+        <!-- Elemento para previsualizar la imagen -->
+        <img id="imagePreview" class="image-preview" src="#" alt="Vista previa de la imagen">
+    </div>
+
+    <button type="submit" id="submitBtn">Registrarse</button>
     <div style="margin-top: 20px;">
         <a href="Login.html">¿Ya tienes cuenta?</a>
     </div>
 </form>
 
-
-
 <script>
+    // Script para mostrar error si existe
     const params = new URLSearchParams(window.location.search);
     if (params.get("error") === "true") {
         document.getElementById("error").style.display = "block";
     }
+
+    // Configuramos el procesamiento de imágenes usando nuestra utilidad
+    ImageUtils.setupImageUpload('profileImage', 'imagePreview', 'profileImageBytes');
+
+    // Cuando se envía el formulario, aseguramos que la imagen se procese correctamente
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+        // Si no hay imagen seleccionada, establecemos un array vacío
+        if (!document.getElementById('profileImageBytes').value) {
+            document.getElementById('profileImageBytes').value = '';
+        }
+    });
 </script>
 </body>
 </html>
