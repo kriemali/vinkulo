@@ -8,12 +8,12 @@ public class Publicacion {
     private int id;
     private int autor;
     private String content;
-    private int imagen;
+    private Integer imagen;
     private Long[] comentarios;
     private LocalDateTime f_creacion;
     private Long[] likes;
 
-    public Publicacion(int id, int autor, String content, int imagen,
+    public Publicacion(int id, int autor, String content, Integer imagen,
                        LocalDateTime f_creacion, Long[] comentarios,
                        Long[] likes) {
         this.id = id;
@@ -53,7 +53,7 @@ public class Publicacion {
         return imagen;
     }
 
-    public void setImagen(int imagen) {
+    public void setImagen(Integer imagen) {
         this.imagen = imagen;
     }
 

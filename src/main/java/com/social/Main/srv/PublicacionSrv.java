@@ -4,7 +4,9 @@ import com.social.Main.bo.*;
 import com.social.Main.dao.*;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class PublicacionSrv {
     /**
@@ -72,4 +74,22 @@ public class PublicacionSrv {
         }
         return listaDevolver;
     }
+
+    /**
+     *
+     * @param idpublicacion
+     * @param nuevaFoto
+     * @return realizado(t/f)
+     * Almacena la nueva imagen en base de datos y la asigna a la publicacion a la que se quiere añadir la imagen.
+     */
+    public boolean ponerImagen(int idpublicacion, Imagen nuevaFoto) {
+        //Almacenamos la imagen en la base de datos.
+        int idimagen = ImagenSrv.InsertarImagen(nuevaFoto.getContenido());
+        long idimagenlong = idimagen;
+        Map<String, Object> camposActualizar = new HashMap<>();
+        camposActualizar.put("imagen", idimagenlong);
+        boolean realizado = UsuarioDAO.updatebyId(idpublicacion, camposActualizar);
+        return realizado;
+    }
+
 }

@@ -110,5 +110,22 @@ public class ComentarioSrv {
         return comentarios;
     }
 
-    //todo recuperarporPublicacion (leer la lista de comentarios de una publicacion y recuperarlos todos uno por uno)
+    /**
+     *
+     * @param idpublicacion
+     * @return list(Comentario)
+     *     Devuelve una lista con todos los comentarios de una publicacion
+     */
+    public static List<Comentario> recuperarPorPublicacion(int idpublicacion){
+        //Obtenemos la lista de id de cada comentario escrito por el autor idAutor
+        int[] ListaIdComentario = ComentarioDAO.getbyPubl(idpublicacion);
+        //
+        List<Comentario> comentarios = new ArrayList<>();
+        //Creamos una lista de objetos comentarios que contiene los datos de cada comentario
+        for (int idcomentario:ListaIdComentario){
+            comentarios.add(ComentarioSrv.recuperarPorId(idcomentario));
+        }
+        //Devolvemos la nueva lista
+        return comentarios;
+    }
  }

@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Publicación</title>
+    <script src="script.js"></script>
+</head>
+<body>
+<header>
+    <h1>Publicación</h1>
+    <nav>
+        <ul>
+            <li><a href="Main.html">Inicio</a></li>
+            <li><a href="Publicacion.html?estado=1">Nueva Publicación</a></li>
+        </ul>
+    </nav>
+</header>
+
+<main id="publicacion-container">
+    <!-- Formulario para crear o editar publicación (visible en estado 1 o 3) -->
+    <form id="form-publicacion" method="post" action="/publicacion" style="display: none;">
+        <input type="hidden" id="estado" name="estado" value="2">
+        <input type="hidden" id="id" name="id" value="0">
+        <input type="hidden" id="autor" name="autor" value="0">
+
+        <div class="form-group">
+            <label for="content">Contenido:</label>
+            <textarea id="content" name="content" rows="4" required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="imagen-input">Imagen:</label>
+            <input type="file" id="imagen-input" accept="image/*">
+            <input type="hidden" id="Imagen" name="Imagen">
+
+            <div class="imagen-preview-container">
+                <img id="imagen-preview" style="display: none; max-width: 300px;">
+            </div>
+        </div>
+
+        <button type="submit" id="submit-button">Publicar</button>
+        <button type="button" id="cancel-button" onclick="window.location.href='Main.html'">Cancelar</button>
+    </form>
+
+    <!-- Vista de publicación (visible en estado 2) -->
+    <article id="vista-publicacion" class="publicacion">
+        <header class="publicacion-header">
+            <div class="autor-info">
+                <h3 id="autor-nombre" class="autor-nombre">Nombre del Autor</h3>
+            </div>
+            <span id="fecha-creacion" class="fecha-creacion"></span>
+        </header>
+
+        <div class="publicacion-imagen">
+            <img id="imagen-publicacion" src="" alt="Contenido de la publicación">
+        </div>
+
+        <div class="publicacion-content">
+            <p id="content-publicacion"></p>
+        </div>
+
+        <div class="publicacion-actions">
+            <button id="like-button" class="like-button">
+                <span class="like-icon">♥</span>
+                <span id="like-count" class="like-count">0</span>
+            </button>
+            <button id="edit-button" class="edit-button" style="display: none;">
+                Editar Publicación
+            </button>
+        </div>
+
+        <!-- Sección de comentarios -->
+        <section id="comentarios-section" class="comentarios-section">
+            <h4>Comentarios</h4>
+
+            <div id="comentarios-container">
+                <!-- Aquí se cargarán los comentarios dinámicamente -->
+            </div>
+
+            <button id="ver-mas-comentarios" style="display: none;">Ver más comentarios</button>
+
+            <!-- Formulario para añadir un nuevo comentario -->
+            <form id="form-comentario" class="form-comentario">
+                <textarea id="nuevo-comentario" placeholder="Escribe un comentario..." required></textarea>
+                <button type="submit">Comentar</button>
+            </form>
+        </section>
+    </article>
+</main>
+
+<script>
+    // Obtener parámetros de la URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const estado = parseInt(urlParams.get('estado') || '2'); // Por defecto estado 2 (visualización)
+    const publicacionId = parseInt(urlParams.get('id') || '0');
+
+    // Elementos del DOM
+    const formPublicacion = document.getElementById('form-publicacion');
+    const vistaPublicacion = document.getElementById('vista-publicacion');
+    const estadoInput = document.getElementById('estado');
+    const idInput = document.getElementById('id');
+    const autorInput = document.getElementById('autor');
+    const contentInput = document.getElementById('content');
+    const imagenInput = document.getElementById('imagen-input');
+    const imagenHidden = document.getElementById('Imagen');
+    const imagenPreview = document.getElementById('imagen-preview');
+    const editButton = document.getElementById('edit-button');
+    const comentariosContainer = document.getElementById('comentarios-container');
+    const verMasComentariosBtn = document.getElementById('ver-mas-comentarios');
+    const formComentario = document.getElementById('form-comentario');
+
+    // Variables para gestionar comentarios
+    let todosLosComentarios = [];
+    let comentariosMostrados = 0;
+
+    // Configurar procesamiento de imagen
+    ImageUtils.setupImageUpload('imagen-input', 'imagen-preview', 'Imagen');
+
+    // Función para cargar datos del usuario actual
+    async function cargarUsuarioActual() {
+        try {
+            const response = await fetch('/api/usuario/actual');
+            const usuario = await response.json();
+            autorInput.value = usuario.id;
+
+            // Mostrar botón de editar solo si el usuario es el autor
+            if (estado === 2 && publicacionId > 0) {
+                const publicacion = await obtenerPublicacion(publicacionId);
+                if (publicacion.autor === usuario.id) {
+                    editButton.style.display = 'inline-block';
+                }
+            }
+
+            return usuario;
+        } catch (error) {
+            console.error('Error al cargar usuario actual:', error);
+            return null;
+        }
+    }
+
+    // Función para obtener datos de una publicación
+    async function obtenerPublicacion(id) {
+        try {
+            const response = await fetch(`/api/publicaciones/${id}`);
+            return await response.json();
+        } catch (error) {
+            console.error(`Error al obtener publicación ${id}:`, error);
+            return null;
+        }
+    }
+
+    // Función para cargar nombre del autor
+    async function cargarNombreAutor(autorId) {
+        try {
+            const response = await fetch(`/api/usuarios/${autorId}`);
+            const usuario = await response.json();
+            return usuario.nombre;
+        } catch (error) {
+            console.error(`Error al cargar nombre del autor ${autorId}:`, error);
+            return "Usuario";
+        }
+    }
+
+    // Función para mostrar la vista de publicación
+    async function mostrarVistaPublicacion(id) {
+        try {
+            const publicacion = await obtenerPublicacion(id);
+            if (!publicacion) {
+                alert('No se pudo cargar la publicación');
+                window.location.href = 'Main.html';
+                return;
+            }
+
+            // Llenar datos de la publicación
+            document.getElementById('content-publicacion').textContent = publicacion.content;
+            document.getElementById('imagen-publicacion').src = `/api/imagenes/${publicacion.imagen}`;
+            document.getElementById('like-count').textContent = publicacion.likes ? publicacion.likes.length : '0';
+
+            if (publicacion.f_creacion) {
+                const fecha = new Date(publicacion.f_creacion);
+                document.getElementById('fecha-creacion').textContent = fecha.toLocaleDateString();
+            }
+
+            // Cargar nombre del autor
+            const nombreAutor = await cargarNombreAutor(publicacion.autor);
+            document.getElementById('autor-nombre').textContent = nombreAutor;
+
+            // Configurar botón de like
+            document.getElementById('like-button').addEventListener('click', () => darLike(publicacion.id));
+
+            // Configurar botón de editar
+            document.getElementById('edit-button').addEventListener('click', () => {
+                window.location.href = `Publicacion.html?estado=3&id=${publicacion.id}`;
+            });
+
+            // Cargar y mostrar comentarios
+            await cargarComentarios(publicacion.id);
+
+            // Configurar formulario de comentarios
+            configurarFormularioComentarios(publicacion.id);
+
+            // Mostrar vista de publicación
+            vistaPublicacion.style.display = 'block';
+            formPublicacion.style.display = 'none';
+        } catch (error) {
+            console.error(`Error al mostrar publicación ${id}:`, error);
+        }
+    }
+
+    // Función para cargar comentarios
+    async function cargarComentarios(publicacionId) {
+        try {
+            const response = await fetch(`/api/publicaciones/${publicacionId}/comentarios`);
+            todosLosComentarios = await response.json();
+
+            // Limpiar contenedor de comentarios
+            comentariosContainer.innerHTML = '';
+
+            if (todosLosComentarios.length === 0) {
+                // No hay comentarios
+                comentariosContainer.innerHTML = '<p class="sin-comentarios">No hay comentarios aún. ¡Sé el primero en comentar!</p>';
+                verMasComentariosBtn.style.display = 'none';
+                return;
+            }
+
+            // Determinar cuántos comentarios mostrar inicialmente (máximo 3)
+            const comentariosAMostrar = Math.min(3, todosLosComentarios.length);
+
+            // Mostrar los primeros comentarios
+            for (let i = 0; i < comentariosAMostrar; i++) {
+                const comentarioElement = await crearElementoComentario(todosLosComentarios[i]);
+                comentariosContainer.appendChild(comentarioElement);
+            }
+
+            comentariosMostrados = comentariosAMostrar;
+
+            // Mostrar u ocultar el botón "Ver más"
+            if (todosLosComentarios.length > 3) {
+                verMasComentariosBtn.style.display = 'block';
+            } else {
+                verMasComentariosBtn.style.display = 'none';
+            }
+
+            // Configurar el evento del botón "Ver más"
+            verMasComentariosBtn.onclick = mostrarMasComentarios;
+
+        } catch (error) {
+            console.error(`Error al cargar comentarios para publicación ${publicacionId}:`, error);
+            comentariosContainer.innerHTML = '<p class="error-comentarios">Error al cargar comentarios.</p>';
+        }
+    }
+
+    // Función para mostrar más comentarios
+    async function mostrarMasComentarios() {
+        const comentariosRestantes = todosLosComentarios.length - comentariosMostrados;
+
+        if (comentariosRestantes <= 0) {
+            verMasComentariosBtn.style.display = 'none';
+            return;
+        }
+
+        // Mostrar hasta 5 comentarios más
+        const comentariosAdicionales = Math.min(5, comentariosRestantes);
+
+        for (let i = 0; i < comentariosAdicionales; i++) {
+            const index = comentariosMostrados + i;
+            const comentarioElement = await crearElementoComentario(todosLosComentarios[index]);
+            comentariosContainer.appendChild(comentarioElement);
+        }
+
+        comentariosMostrados += comentariosAdicionales;
+
+        // Ocultar botón si ya no hay más comentarios
+        if (comentariosMostrados >= todosLosComentarios.length) {
+            verMasComentariosBtn.style.display = 'none';
+        }
+    }
+
+    // Función para crear un elemento de comentario
+    async function crearElementoComentario(comentario) {
+        const div = document.createElement('div');
+        div.className = 'comentario';
+        div.setAttribute('data-comentario-id', comentario.id);
+
+        // Formatear fecha
+        const fecha = new Date(comentario.f_creacion);
+        const fechaFormateada = fecha.toLocaleDateString();
+
+        // Obtener nombre del autor
+        const nombreAutor = await cargarNombreAutor(comentario.autor);
+
+        // Contar likes
+        const cantidadLikes = comentario.likes ? comentario.likes.length : 0;
+
+        div.innerHTML = `
+            <div class="comentario-header">
+                <strong class="comentario-autor">${nombreAutor}</strong>
+                <span class="comentario-fecha">${fechaFormateada}</span>
+            </div>
+            <p class="comentario-contenido">${comentario.contenido}</p>
+            <div class="comentario-actions">
+                <button class="comentario-like-button" data-comentario-id="${comentario.id}">
+                    <span class="like-icon">♥</span>
+                    <span class="like-count">${cantidadLikes}</span>
+                </button>
+            </div>
+        `;
+
+        // Configurar evento de like para el comentario
+        const likeButton = div.querySelector('.comentario-like-button');
+        likeButton.addEventListener('click', () => darLikeComentario(comentario.id, likeButton));
+
+        return div;
+    }
+
+    // Función para configurar el formulario de comentarios
+    function configurarFormularioComentarios(publicacionId) {
+        formComentario.onsubmit = async function(event) {
+            event.preventDefault();
+
+            const contenidoComentario = document.getElementById('nuevo-comentario').value.trim();
+            if (!contenidoComentario) return;
+
+            try {
+                const response = await fetch(`/api/publicaciones/${publicacionId}/comentarios`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        contenido: contenidoComentario
+                    })
+                });
+
+                const nuevoComentario = await response.json();
+
+                // Añadir el nuevo comentario al inicio de la lista
+                todosLosComentarios.unshift(nuevoComentario);
+
+                // Limpiar el campo de comentario
+                document.getElementById('nuevo-comentario').value = '';
+
+                // Recargar los comentarios para mostrar el nuevo
+                await cargarComentarios(publicacionId);
+
+            } catch (error) {
+                console.error(`Error al añadir comentario a publicación ${publicacionId}:`, error);
+                alert('No se pudo añadir el comentario. Intente nuevamente.');
+            }
+        };
+    }
+
+    // Función para dar like a un comentario
+    async function darLikeComentario(comentarioId, botonLike) {
+        try {
+            const response = await fetch(`/api/comentarios/${comentarioId}/like`, {
+                method: 'POST'
+            });
+            const data = await response.json();
+
+            // Actualizar contador de likes
+            const contadorLikes = botonLike.querySelector('.like-count');
+            contadorLikes.textContent = data.cantidadLikes;
+
+            // Cambiar estado visual del botón
+            botonLike.classList.toggle('liked');
+        } catch (error) {
+            console.error(`Error al dar like a comentario ${comentarioId}:`, error);
+        }
+    }
+
+    // Función para configurar el formulario de creación
+    function configurarFormularioCreacion() {
+        estadoInput.value = '1'; // Estado 1 = Creación
+        formPublicacion.style.display = 'block';
+        vistaPublicacion.style.display = 'none';
+        document.querySelector('h1').textContent = 'Crear Nueva Publicación';
+        document.getElementById('submit-button').textContent = 'Publicar';
+    }
+
+    // Función para configurar el formulario de edición
+    async function configurarFormularioEdicion(id) {
+        try {
+            const publicacion = await obtenerPublicacion(id);
+            if (!publicacion) {
+                alert('No se pudo cargar la publicación para editar');
+                window.location.href = 'Main.html';
+                return;
+            }
+
+            // Llenar formulario con datos actuales
+            estadoInput.value = '3'; // Estado 3 = Modificación
+            idInput.value = publicacion.id;
+            autorInput.value = publicacion.autor;
+            contentInput.value = publicacion.content;
+
+            // Mostrar la imagen actual como vista previa
+            imagenPreview.src = `/api/imagenes/${publicacion.imagen}`;
+            imagenPreview.style.display = 'block';
+
+            // Mostrar formulario
+            formPublicacion.style.display = 'block';
+            vistaPublicacion.style.display = 'none';
+            document.querySelector('h1').textContent = 'Editar Publicación';
+            document.getElementById('submit-button').textContent = 'Guardar Cambios';
+        } catch (error) {
+            console.error(`Error al configurar formulario de edición para publicación ${id}:`, error);
+        }
+    }
+
+    // Función para dar like a una publicación
+    async function darLike(publicacionId) {
+        try {
+            const response = await fetch(`/api/publicaciones/${publicacionId}/like`, {
+                method: 'POST'
+            });
+            const data = await response.json();
+
+            // Actualizar contador de likes
+            document.getElementById('like-count').textContent = data.cantidadLikes;
+
+            // Cambiar estado visual del botón
+            document.getElementById('like-button').classList.toggle('liked');
+        } catch (error) {
+            console.error(`Error al dar like a publicación ${publicacionId}:`, error);
+        }
+    }
+
+    // Inicializar página según el estado
+    document.addEventListener('DOMContentLoaded', async () => {
+        // Cargar usuario actual
+        const usuario = await cargarUsuarioActual();
+
+        // Configurar página según el estado
+        switch (estado) {
+            case 1: // Crear nueva publicación
+                configurarFormularioCreacion();
+                break;
+
+            case 2: // Ver publicación
+                if (publicacionId > 0) {
+                    mostrarVistaPublicacion(publicacionId);
+                } else {
+                    alert('ID de publicación no válido');
+                    window.location.href = 'Main.html';
+                }
+                break;
+
+            case 3: // Editar publicación
+                if (publicacionId > 0) {
+                    configurarFormularioEdicion(publicacionId);
+                } else {
+                    alert('ID de publicación no válido');
+                    window.location.href = 'Main.html';
+                }
+                break;
+
+            default:
+                // Por defecto, mostrar vista de publicación
+                if (publicacionId > 0) {
+                    mostrarVistaPublicacion(publicacionId);
+                } else {
+                    alert('ID de publicación no válido');
+                    window.location.href = 'Main.html';
+                }
+        }
+    });
+</script>
+</body>
+</html>

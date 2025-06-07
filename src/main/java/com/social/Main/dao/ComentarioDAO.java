@@ -19,8 +19,7 @@ public class ComentarioDAO {
     public static int insertComentario(Comentario comentario) {
         String sql = "INSERT INTO COMENTARIO(autor,publicacion,content) VALUES (?,?,?)";
         int idcreado = 0;
-        try (Connection conn = Connect.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS)) {
+        try (Connection conn = Connect.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS)) {
 
             stmt.setInt(1, comentario.getAutor());
             stmt.setInt(2, comentario.getPublicacion());
@@ -45,8 +44,7 @@ public class ComentarioDAO {
     public static Comentario getbyId(int id) {
         Comentario comentario = null;
         String sql = "SELECT * FROM COMENTARIO WHERE id=?";
-        try (Connection conn = Connect.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = Connect.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setInt(1, id);
 
@@ -71,15 +69,7 @@ public class ComentarioDAO {
                         fechacreacion = timestamp.toLocalDateTime();
                     }
 
-                    comentario = new Comentario(
-                            rs.getInt("id"),
-                            rs.getInt("autor"),
-                            rs.getInt("publicacion"),
-                            fechacreacion,
-                            rs.getString("content"),
-                            respuestas,
-                            likes
-                    );
+                    comentario = new Comentario(rs.getInt("id"), rs.getInt("autor"), rs.getInt("publicacion"), fechacreacion, rs.getString("content"), respuestas, likes);
                 }
             }
         } catch (SQLException e) {
@@ -94,8 +84,7 @@ public class ComentarioDAO {
      */
     public static boolean deletebyId(int id) {
         String sql = "DELETE FROM COMENTARIO WHERE id = ?";
-        try (Connection conn = Connect.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = Connect.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setInt(1, id);
             return stmt.executeUpdate() > 0; // Devuelve `true` si se eliminó el comentario
@@ -129,8 +118,7 @@ public class ComentarioDAO {
         query.append(" WHERE id = ?");
         values.add(id);
 
-        try (Connection conn = Connect.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(query.toString())) {
+        try (Connection conn = Connect.getConnection(); PreparedStatement stmt = conn.prepareStatement(query.toString())) {
 
             // Asignar valores dinámicos al `PreparedStatement`
             for (int i = 0; i < values.size(); i++) {
@@ -153,10 +141,35 @@ public class ComentarioDAO {
         List<Integer> comentariosList = new ArrayList<>();
         String sql = "SELECT id FROM COMENTARIO WHERE autor = ?";
 
-        try (Connection conn = Connect.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = Connect.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setInt(1, idAutor);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    comentariosList.add(rs.getInt("id"));
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error ComentarioDAO: " + e);
+        }
+
+        // Convertir List<Integer> a int[]
+        return comentariosList.stream().mapToInt(i -> i).toArray();
+    }
+
+    /**
+     * @param idpublicacion
+     * @return listaIdPublicaciones
+     * Devuelve una lista de identificadores de comentarios que pertenecen a una publicacion
+     */
+    public static int[] getbyPubl(int idpublicacion) {
+        List<Integer> comentariosList = new ArrayList<>();
+        String sql = "SELECT id FROM COMENTARIO WHERE publicacion = ? ORDER BY f_creacion DESC";
+
+        try (Connection conn = Connect.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, idpublicacion);
 
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
