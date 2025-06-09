@@ -2,7 +2,9 @@ package com.social.Main.srv;
 
 import com.social.Main.dao.ImagenDAO;
 import com.social.Main.bo.*;
+import org.springframework.stereotype.Service;
 
+@Service
 public class ImagenSrv {
     public static int InsertarImagen(byte[] imagen){ //Para añadir imagen a la base de datos
         int id = ImagenDAO.insertarImagen(imagen);

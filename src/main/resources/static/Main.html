@@ -4,44 +4,82 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Social App</title>
+    <script>
+        // Script para procesar las publicaciones al cargar la página
+        window.onload = function() {
+            // Obtener datos de las publicaciones del modelo
+            var publicacionesJson = '${publicaciones}';
+            var publicaciones = [];
+
+            try {
+                // Intentar parsear si hay datos
+                if (publicacionesJson && publicacionesJson !== '${publicaciones}') {
+                    publicaciones = JSON.parse(publicacionesJson);
+                }
+            } catch (e) {
+                console.error("Error al parsear publicaciones:", e);
+            }
+
+            // Contenedor principal donde se mostrarán las publicaciones
+            var contenedor = document.querySelector('.publicaciones');
+            contenedor.innerHTML = ''; // Limpiar contenedor
+
+            // Si no hay publicaciones, mostrar mensaje
+            if (!publicaciones || publicaciones.length === 0) {
+                contenedor.innerHTML = '<div class="sin-publicaciones">No hay publicaciones disponibles</div>';
+                return;
+            }
+
+            // Generar HTML para cada publicación
+            publicaciones.forEach(function(publicacion) {
+                var publicacionHTML = `
+                    <div class="publicacion">
+                        <!-- Información del autor y fecha -->
+                        <div class="publicacion-cabecera">
+                            <div class="publicacion-autor">${publicacion.autor}</div>
+                            <div class="publicacion-fecha">${publicacion.f_creacion}</div>
+                        </div>
+
+                        <!-- Imagen de la publicación (si existe) -->
+                        ${publicacion.imagen ?
+                            `<div class="publicacion-imagen">
+                                <img src="ruta_imagen/${publicacion.imagen}.jpg" alt="Imagen publicación">
+                            </div>` : ''}
+
+                        <!-- Contenido textual de la publicación -->
+                        <div class="publicacion-contenido">
+                            ${publicacion.content}
+                        </div>
+
+                        <!-- Botón de me gusta y contador -->
+                        <div class="publicacion-acciones">
+                            <button class="boton-like">Me gusta</button>
+                            <span class="contador-likes">${publicacion.likes ? publicacion.likes.length : 0} likes</span>
+                        </div>
+
+                        <!-- Sección de comentarios -->
+                        <div class="publicacion-comentarios">
+                            <h4>Comentarios</h4>
+                            ${publicacion.comentarios && publicacion.comentarios.length > 0 ?
+                                `<div class="comentario">${publicacion.comentarios[0] || ''}</div>
+                                 <div class="comentario">${publicacion.comentarios[1] || ''}</div>
+                                 <div class="comentario">${publicacion.comentarios[2] || ''}</div>` :
+                                '<div class="sin-comentarios">No hay comentarios</div>'}
+                        </div>
+                    </div>
+                `;
+
+                contenedor.innerHTML += publicacionHTML;
+            });
+        };
+    </script>
 </head>
 <body>
 <div class="main-container">
     <!-- Contenedor principal de publicaciones -->
     <div class="publicaciones">
-
-        <!-- Publicación 1 -->
-        <div class="publicacion">
-            <!-- Información del autor y fecha -->
-            <div class="publicacion-cabecera">
-                <div class="publicacion-autor">{{publicacion.autor}}</div>
-                <div class="publicacion-fecha">{{publicacion.f_creacion}}</div>
-            </div>
-
-            <!-- Imagen de la publicación -->
-            <div class="publicacion-imagen">
-                <img src="ruta_imagen/{{publicacion.imagen}}.jpg" alt="Imagen publicación">
-            </div>
-
-            <!-- Contenido textual de la publicación -->
-            <div class="publicacion-contenido">
-                {{publicacion.content}}
-            </div>
-
-            <!-- Botón de me gusta y contador -->
-            <div class="publicacion-acciones">
-                <button class="boton-like">Me gusta</button>
-                <span class="contador-likes">{{publicacion.likes.length}} likes</span>
-            </div>
-
-            <!-- Sección de comentarios -->
-            <div class="publicacion-comentarios">
-                <h4>Comentarios</h4>
-                <div class="comentario">{{publicacion.comentarios[0]}}</div>
-                <div class="comentario">{{publicacion.comentarios[1]}}</div>
-                <div class="comentario">{{publicacion.comentarios[2]}}</div>
-            </div>
-        </div>
+        <!-- Aquí se generarán dinámicamente las publicaciones mediante JavaScript -->
+        <div class="cargando">Cargando publicaciones...</div>
     </div>
 </div>
 </body>

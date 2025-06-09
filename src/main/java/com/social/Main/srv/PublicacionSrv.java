@@ -2,12 +2,14 @@ package com.social.Main.srv;
 
 import com.social.Main.bo.*;
 import com.social.Main.dao.*;
+import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@Service
 public class PublicacionSrv {
     /**
      * Elimina una publicación y todos los comentarios asociados a ella,
@@ -92,4 +94,13 @@ public class PublicacionSrv {
         return realizado;
     }
 
+    public List<Publicacion> recuperarPublicaciones(){
+        List<Publicacion> listaDevolver = new ArrayList<>();
+        int[] listaIdPublicaciones = PublicacionDAO.getMostRecentPublicaciones(5);
+        for (int idPublicacion : listaIdPublicaciones){
+            Publicacion publicacionActual = PublicacionDAO.getbyId(idPublicacion);
+            listaDevolver.add(publicacionActual);
+        }
+        return listaDevolver;
+    }
 }

@@ -57,7 +57,7 @@ public class PublicacionDAO {
                     Long[] comentarios = null;
                     Long[] likes = null;
 
-                    java.sql.Array sqlComentarios = rs.getArray("coments");
+                    java.sql.Array sqlComentarios = rs.getArray("comments");
                     java.sql.Array sqlLikes = rs.getArray("likes");
 
                     if (sqlComentarios != null) {
@@ -72,12 +72,15 @@ public class PublicacionDAO {
                     if (timestamp != null) {
                         fechacreacion = timestamp.toLocalDateTime();
                     }
-
+                    int idnuevo = rs.getInt("id");
+                    int autornuevo = rs.getInt("autor");
+                    String contentnuevo = rs.getString("content");
+                    Integer idimagennuevo = rs.getInt("imagen");
                     publicacion = new Publicacion(
-                            rs.getInt("id"),
-                            rs.getInt("autor"),
-                            rs.getString("content"),
-                            rs.getInt("imagen"),
+                            idnuevo,
+                            autornuevo,
+                            contentnuevo,
+                            idimagennuevo,
                             fechacreacion,
                             comentarios,
                             likes
@@ -170,6 +173,25 @@ public class PublicacionDAO {
             System.out.println("Error PublicacionDAO: " + e);
         }
 
+        // Convertir List<Integer> a int[]
+        return publicacionesList.stream().mapToInt(i -> i).toArray();
+    }
+    public static int[] getMostRecentPublicaciones(int cantidad) {
+        List<Integer> publicacionesList = new ArrayList<>();
+        String sql = "SELECT id FROM PUBLICACION ORDER BY f_creacion DESC LIMIT ?";
+        try (Connection conn = Connect.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, cantidad);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    publicacionesList.add(rs.getInt("id"));
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error PublicacionDAO: " + e);
+        }
         // Convertir List<Integer> a int[]
         return publicacionesList.stream().mapToInt(i -> i).toArray();
     }

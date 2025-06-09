@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ver Publicación</title>
+    <!-- Los estilos CSS se mantienen igual que en tu código original -->
+    <style>
+        /* Mantén tu CSS aquí */
+    </style>
+</head>
+<body>
+<header>
+    <h1>Red Social</h1>
+    <nav>
+        <ul>
+            <li><a href="/main">Inicio</a></li>
+            <li><a href="/publicacion/nueva">Nueva Publicación</a></li>
+            <li><a href="/perfil">Mi Perfil</a></li>
+        </ul>
+    </nav>
+</header>
+
+<div class="publicacion-container">
+    <!-- Mostrar mensaje de error si existe -->
+    <div th:if="${error}" class="error-mensaje" th:text="${error}"></div>
+
+    <article class="publicacion" th:if="${publicacion != null}">
+        <header class="publicacion-header">
+            <div class="autor-info">
+                <!-- Mostrar nombre del autor utilizando el servicio de usuario -->
+                <h3 class="autor-nombre" th:text="${ususrv.recuperarPorId(publicacion.autor)?.nombreCompleto ?: 'Usuario desconocido'}"></h3>
+            </div>
+            <span class="fecha-creacion" th:text="${#temporals.format(publicacion.f_creacion, 'dd/MM/yyyy HH:mm')}"></span>
+        </header>
+
+        <div class="publicacion-content">
+            <p th:text="${publicacion.content}"></p>
+        </div>
+
+        <div class="publicacion-imagen" th:if="${publicacion.imagen != null}">
+            <img th:src="@{'/img/' + ${publicacion.imagen}}" alt="Imagen de la publicación" />
+        </div>
+
+        <div class="publicacion-actions">
+            <div class="action-buttons">
+                <button id="like-button" class="like-button">
+                    <span class="like-icon">♥</span>
+                    <span id="like-count" th:text="${publicacion.likes ?: 0}">0</span> Me gusta
+                </button>
+                <button id="comentar-button" class="comentar-button">
+                    <span class="comentar-icon">💬</span>
+                    Comentar
+                </button>
+            </div>
+            <div class="edit-buttons" th:if="${esAutor}">
+                <a th:href="@{/publicacion/editar(id=${publicacion.id})}" class="edit-button">Editar</a>
+                <button id="delete-button" class="delete-button"
+                        th:data-id="${publicacion.id}">Eliminar</button>
+            </div>
+        </div>
+
+        <section class="comentarios-section">
+            <h4>Comentarios</h4>
+            <div id="comentarios-container">
+                <!-- Mostrar comentarios si existen -->
+                <div th:if="${comentarios == null || comentarios.isEmpty()}" class="sin-comentarios">
+                    No hay comentarios todavía
+                </div>
+
+                <div th:each="comentario : ${comentarios}" class="comentario">
+                    <div class="comentario-autor"
+                         th:text="${ususrv.recuperarPorId(comentario.autor)?.nombreCompleto ?: 'Usuario desconocido'}"></div>
+                    <p class="comentario-texto" th:text="${comentario.texto}"></p>
+                    <small class="comentario-fecha"
+                           th:text="${#temporals.format(comentario.fechaCreacion, 'dd/MM/yyyy HH:mm')}"></small>
+                </div>
+            </div>
+
+            <button id="ver-mas-comentarios" class="ver-mas-comentarios"
+                    th:if="${comentarios != null && comentarios.size() > 5}">
+                Ver más comentarios
+            </button>
+
+            <form id="form-comentario" class="form-comentario"
+                  th:action="@{/comentario/nuevo}" method="post">
+                <input type="hidden" name="publicacionId" th:value="${publicacion.id}" />
+                <textarea id="nuevo-comentario" name="texto"
+                          placeholder="Escribe un comentario..." required></textarea>
+                <button type="submit">Comentar</button>
+            </form>
+        </section>
+    </article>
+</div>
+
+<script th:inline="javascript">
+    // Recuperamos los datos del modelo de Thymeleaf para usarlos en JavaScript
+    const publicacionId = /*[[${publicacion != null ? publicacion.id : null}]]*/ null;
+    const esAutor = /*[[${esAutor}]]*/ false;
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Evento para el botón de me gusta
+        document.getElementById('like-button')?.addEventListener('click', function() {
+            // Aquí puedes implementar la lógica para enviar un like al servidor mediante AJAX
+            fetch(`/publicacion/like?id=${publicacionId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const likeCount = document.getElementById('like-count');
+                    likeCount.textContent = parseInt(likeCount.textContent) + 1;
+                }
+            })
+            .catch(error => console.error('Error al enviar like:', error));
+        });
+
+        // Evento para el botón de comentar
+        document.getElementById('comentar-button')?.addEventListener('click', function() {
+            document.getElementById('nuevo-comentario')?.focus();
+        });
+
+        // Evento para el botón de eliminar
+        document.getElementById('delete-button')?.addEventListener('click', function() {
+            const id = this.getAttribute('data-id');
+            if (confirm('¿Estás seguro de que quieres eliminar esta publicación?')) {
+                window.location.href = `/publicacion/eliminar?id=${id}`;
+            }
+        });
+
+        // Evento para el botón de ver más comentarios
+        document.getElementById('ver-mas-comentarios')?.addEventListener('click', function() {
+            // Implementa la lógica para cargar más comentarios
+            fetch(`/comentarios/mas?publicacionId=${publicacionId}&desde=${document.querySelectorAll('.comentario').length}`)
+            .then(response => response.json())
+            .then(data => {
+                // Código para añadir más comentarios al DOM
+                // ...
+            })
+            .catch(error => console.error('Error al cargar más comentarios:', error));
+        });
+    });
+</script>
+</body>
+</html>

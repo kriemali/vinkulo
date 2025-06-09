@@ -2,8 +2,9 @@ package com.social.Main.srv;
 
 import com.social.Main.bo.*;
 import com.social.Main.dao.*;
+import org.springframework.stereotype.Service;
 
-
+@Service
 public class RespuestaSrv {
     /**
      *
