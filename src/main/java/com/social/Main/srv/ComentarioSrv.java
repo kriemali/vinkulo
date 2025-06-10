@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 @Service
 public class ComentarioSrv {
@@ -20,6 +22,10 @@ public class ComentarioSrv {
     public static boolean borrarComentario(int id){
         boolean borrado = false;
         Comentario comentario = ComentarioDAO.getbyId(id);
+        if (comentario == null){
+            borrado = true;
+            return borrado;
+        }
         //Borrar todas las respuestas asignadas a este comentario
         Long[] respuestas = comentario.getRespuestas();
         if (respuestas != null){
@@ -28,6 +34,11 @@ public class ComentarioSrv {
                 RespuestaDAO.deletebyId(idInt);
             }
         }
+        
+        //Vaciar la lista de respuestas en el comentario para evitar referencias huérfanas
+        Map<String, Object> camposActualizar = new HashMap<>();
+        camposActualizar.put("respuestas", null);
+        ComentarioDAO.updatebyId(id, camposActualizar);
         
         //Finalmente borramos el comentario actual
         borrado = ComentarioDAO.deletebyId(id);

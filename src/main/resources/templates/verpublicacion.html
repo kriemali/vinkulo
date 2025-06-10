@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ver Publicación</title>
     <style>
+        /* Estilos previos */
         body {
             font-family: Arial, sans-serif;
             max-width: 800px;
@@ -48,6 +49,7 @@
             padding: 20px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
             margin-bottom: 20px;
+            position: relative; /* Añadido para posicionamiento relativo */
         }
 
         .publication-image img {
@@ -187,9 +189,133 @@
             color: #721c24;
             border: 1px solid #f5c6cb;
         }
+
+        /* Estilos para los botones de opciones */
+        .publication-actions {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-button {
+            background-color: #f0f2f5;
+            color: #050505;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: background-color 0.2s;
+        }
+
+        .action-button:hover {
+            background-color: #e4e6eb;
+        }
+
+        .edit-button {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .edit-button:hover {
+            background-color: #45a049;
+        }
+
+        .delete-button {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .delete-button:hover {
+            background-color: #d32f2f;
+        }
+        /* Estilos para el modal de confirmación */
+        #deleteConfirmationModal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            width: 400px;
+            max-width: 90%;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e4e6eb;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+
+        .modal-title {
+            margin: 0;
+            color: #1c1e21;
+        }
+
+        .modal-close {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #65676b;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+            color: #1c1e21;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn-cancel {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            text-align: center;
+            border: none;
+            background-color: #e4e6eb;
+            color: #050505;
+        }
+
+        .btn-delete {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            text-align: center;
+            border: none;
+            background-color: #f44336;
+            color: white;
+        }
     </style>
 </head>
 <body>
+    <!-- Contenido previo del HTML -->
 <header>
     <h1>Red Social</h1>
     <nav>
@@ -208,6 +334,16 @@
 
     <!-- Contenido principal de la publicación -->
     <article th:if="${publicacion != null}">
+        <!-- Botones de acción para el autor o administrador -->
+        <div th:if="${puedeEditar}" class="publication-actions">
+            <button class="action-button edit-button" onclick="openEditModal()">
+                Editar
+            </button>
+            <button class="action-button delete-button" onclick="openDeleteModal()">
+                Eliminar
+            </button>
+        </div>
+
         <h2>Publicación</h2>
 
         <!-- Información del autor -->
@@ -239,18 +375,88 @@
             <span id="likeError" class="error-message"></span>
             <span id="likeSuccess" class="success-message"></span>
         </div>
+    </article>
 
-        <!-- Botones de acción -->
-        <div>
-            <!-- Opciones de edición solo visibles para el autor -->
-            <div th:if="${esAutor}">
-                <p>Opciones del autor:</p>
-                <a th:href="@{/publicacion/editar(id=${publicacion.getId()})}">Editar</a>
-                <a th:href="@{/publicacion/eliminar(id=${publicacion.getId()})}">Eliminar</a>
-                <a th:href="@{/crearpublicacion}">Crear</a>
+    <!-- Modal para editar publicación (como estaba antes) -->
+    <div id="editPublicationModal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center;">
+        <div style="background-color: white; width: 500px; max-width: 90%; border-radius: 8px; padding: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e4e6eb; padding-bottom: 15px; margin-bottom: 15px;">
+                <h3 style="margin: 0;">Editar Publicación</h3>
+                <span style="font-size: 1.5rem; cursor: pointer; color: #65676b;" onclick="closeEditModal()">&times;</span>
+            </div>
+            <div style="max-height: 500px; overflow-y: auto;">
+                <form th:action="@{/publicacion/actualizar}" method="post">
+                    <input type="hidden" name="idPublicacion" th:value="${publicacion.getId()}" />
+                    <div style="margin-bottom: 15px;">
+                        <label for="nuevoContenido" style="display: block; margin-bottom: 5px; font-weight: bold;">Contenido:</label>
+                        <textarea id="nuevoContenido" name="nuevoContenido" rows="6"
+                                  style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;"
+                                  th:text="${publicacion.getContent()}" required></textarea>
+                    </div>
+                    <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 15px;">
+                        <button type="button" style="display: inline-block; padding: 8px 16px; border-radius: 6px; font-weight: bold; text-decoration: none; cursor: pointer; text-align: center; border: none; background-color: #e4e6eb; color: #050505;" onclick="closeEditModal()">Cancelar</button>
+                        <button type="submit" style="display: inline-block; padding: 8px 16px; border-radius: 6px; font-weight: bold; text-decoration: none; cursor: pointer; text-align: center; border: none; background-color: #1877f2; color: white;">Guardar cambios</button>
+                    </div>
+                </form>
             </div>
         </div>
-    </article>
+    </div>
+
+    <!-- Modal para confirmar eliminación -->
+    <div id="deleteConfirmationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Confirmar eliminación</h3>
+                <span class="modal-close" onclick="closeDeleteModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>¿Estás seguro de que deseas eliminar esta publicación?</p>
+                <p><strong>Esta acción no se puede deshacer.</strong></p>
+                <p>Se eliminarán también todos los comentarios asociados a esta publicación.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeDeleteModal()">Cancelar</button>
+                <a th:href="@{/publicacion/eliminar(idPublicacion=${publicacion.getId()})}" class="btn-delete">Eliminar</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script para controlar modales -->
+    <script>
+        // Funciones para el modal de edición
+        function openEditModal() {
+            document.getElementById('editPublicationModal').style.display = 'flex';
+        }
+
+        function closeEditModal() {
+            document.getElementById('editPublicationModal').style.display = 'none';
+        }
+
+        // Funciones para el modal de confirmación de eliminación
+        function openDeleteModal() {
+            document.getElementById('deleteConfirmationModal').style.display = 'flex';
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteConfirmationModal').style.display = 'none';
+        }
+
+        // Cerrar modales al hacer clic fuera
+        window.onclick = function(event) {
+            var editModal = document.getElementById('editPublicationModal');
+            var deleteModal = document.getElementById('deleteConfirmationModal');
+
+            if (event.target === editModal) {
+                editModal.style.display = 'none';
+            }
+
+            if (event.target === deleteModal) {
+                deleteModal.style.display = 'none';
+            }
+        }
+
+        // Script existente para la funcionalidad de likes...
+    </script>
 
     <!-- Sección de comentarios -->
     <div class="comentarios-section">
@@ -271,7 +477,6 @@
         </div>
 
         <!-- Lista de comentarios existentes -->
-        <!-- Modificar la sección de comentarios existentes en verpublicacion.html -->
         <div th:if="${comentarios != null && !comentarios.isEmpty()}">
             <div th:each="comentario : ${comentarios}" class="comentario">
                 <div class="comentario-header">
@@ -309,7 +514,50 @@
     </div>
 </div>
 
+<!-- Modal para editar publicación -->
+<div id="editPublicationModal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center;">
+    <div style="background-color: white; width: 500px; max-width: 90%; border-radius: 8px; padding: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e4e6eb; padding-bottom: 15px; margin-bottom: 15px;">
+            <h3 style="margin: 0;">Editar Publicación</h3>
+            <span style="font-size: 1.5rem; cursor: pointer; color: #65676b;" onclick="closeEditModal()">&times;</span>
+        </div>
+        <div style="max-height: 500px; overflow-y: auto;">
+            <form th:action="@{/publicacion/actualizar}" method="post">
+                <input type="hidden" name="idPublicacion" th:value="${publicacion.getId()}" />
+                <div style="margin-bottom: 15px;">
+                    <label for="nuevoContenido" style="display: block; margin-bottom: 5px; font-weight: bold;">Contenido:</label>
+                    <textarea id="nuevoContenido" name="nuevoContenido" rows="6" 
+                              style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;"
+                              th:text="${publicacion.getContent()}" required></textarea>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 15px;">
+                    <button type="button" style="display: inline-block; padding: 8px 16px; border-radius: 6px; font-weight: bold; text-decoration: none; cursor: pointer; text-align: center; border: none; background-color: #e4e6eb; color: #050505;" onclick="closeEditModal()">Cancelar</button>
+                    <button type="submit" style="display: inline-block; padding: 8px 16px; border-radius: 6px; font-weight: bold; text-decoration: none; cursor: pointer; text-align: center; border: none; background-color: #1877f2; color: white;">Guardar cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Añadir script para controlar el modal -->
 <script>
+    // Funciones para controlar el modal de edición
+    function openEditModal() {
+        document.getElementById('editPublicationModal').style.display = 'flex';
+    }
+    
+    function closeEditModal() {
+        document.getElementById('editPublicationModal').style.display = 'none';
+    }
+    
+    // Cerrar modal al hacer clic fuera
+    window.onclick = function(event) {
+        var modal = document.getElementById('editPublicationModal');
+        if (event.target === modal) {
+            modal.style.display = 'none';
+        }
+    }
+    
     // JavaScript para manejar la funcionalidad de "Me gusta"
     document.addEventListener('DOMContentLoaded', function() {
         const likeButton = document.getElementById('likeButton');

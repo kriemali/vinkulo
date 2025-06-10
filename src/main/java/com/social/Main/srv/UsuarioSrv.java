@@ -166,4 +166,40 @@ public class UsuarioSrv {
         return usuarios;
     }
 
+    /**
+     * Actualiza los datos de un usuario
+     * @param idUsuario ID del usuario a actualizar
+     * @param nuevosDatos Mapa con los campos a actualizar
+     * @return true si la actualización fue exitosa, false en caso contrario
+     */
+    public boolean actualizarPerfil(int idUsuario, Map<String, Object> nuevosDatos) {
+        try {
+            // Verificar que el usuario existe
+            if (!UsuarioDAO.userIdExists(idUsuario)) {
+                throw new RuntimeException("Usuario no encontrado");
+            }
+            
+            // Si se va a actualizar el nombre de usuario, verificar que no exista otro usuario con ese nombre
+            if (nuevosDatos.containsKey("username")) {
+                String nuevoUsername = (String) nuevosDatos.get("username");
+                Usuario usuarioActual = UsuarioDAO.getbyId(idUsuario);
+            
+                // Si el nuevo username es diferente al actual y ya existe, lanzar excepción
+                if (!nuevoUsername.equals(usuarioActual.getUsername()) && UsuarioDAO.usernameExists(nuevoUsername)) {
+                    throw new RuntimeException("El nombre de usuario ya está en uso");
+                }
+            }
+            
+            // Realizar la actualización usando updatebyId
+            boolean actualizado = UsuarioDAO.updatebyId(idUsuario, nuevosDatos);
+            
+            if (!actualizado) {
+                throw new RuntimeException("Error al actualizar el perfil");
+            }
+            
+            return true;
+        } catch (Exception e) {
+            throw new RuntimeException("Error al actualizar el perfil: " + e.getMessage());
+        }
+    }
 }

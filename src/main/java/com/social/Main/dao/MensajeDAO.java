@@ -131,6 +131,7 @@ public class MensajeDAO {
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setInt(1, idUsuario);
+            stmt.setInt(2, idUsuario);
             return stmt.executeUpdate() > 0; // Devuelve `true` si se eliminó al menos una fila.
         } catch (SQLException e) {
             System.out.println("Error MensajeDAO: " + e);

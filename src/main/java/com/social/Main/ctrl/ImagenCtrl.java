@@ -24,7 +24,7 @@ public class ImagenCtrl {
 
     @GetMapping("/imagen/{id}")
     public ResponseEntity<byte[]> obtenerImagen(@PathVariable("id") Integer id) {
-        logger.info("Solicitando imagen con ID: {}", id);
+        //logger.info("Solicitando imagen con ID: {}", id);
 
         try {
             // Recuperar la imagen de la base de datos

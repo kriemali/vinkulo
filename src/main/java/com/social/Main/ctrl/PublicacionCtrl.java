@@ -16,6 +16,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -43,78 +44,66 @@ public class PublicacionCtrl {
     public String index(@RequestParam(required = true) Integer ID,
                         HttpSession session,
                         Model model) {
-        logger.info("Accediendo a la página de publicación con ID: {}", ID);
-
         try {
-            // Recuperar el usuario de la sesión
-            Usuario usuario = (Usuario) session.getAttribute("UsuarioActual");
-            Integer usuarioId = usuario.getId();
-            logger.debug("Usuario en sesión: {}", usuarioId);
-
-            // Intentar recuperar la publicación
-            logger.debug("Intentando recuperar la publicación con ID: {}", ID);
+            // Recuperar la publicación
             Publicacion publicacion = publisrv.recuperarPorId(ID);
+            if (publicacion == null) {
+                model.addAttribute("error", "Publicación no encontrada");
+                return "error";
+            }
 
-            if (publicacion != null) {
-                logger.info("Publicación encontrada con ID: {}", ID);
+            // Agregar la publicación al modelo
+            model.addAttribute("publicacion", publicacion);
 
-                // Registrar detalles de la publicación
-                logPublicacionDetails(publicacion);
+            // Recuperar el autor
+            Usuario autor = ususrv.RecuperarUsuarioPorId(publicacion.getAutor());
+            model.addAttribute("autor", autor);
 
-                // La publicación existe, mostrarla
-                logger.debug("Recuperando comentarios para la publicación con ID: {}", publicacion.getId());
-                List<Comentario> comentarios = comsrv.recuperarPorPublicacion(publicacion.getId());
-                // Crear un mapa para almacenar los nombres de usuario por ID
-                Map<Integer, Usuario> autoresComentarios = new HashMap<>();
+            // Verificar si el usuario actual es el autor o es administrador
+            Usuario usuarioActual = (Usuario) session.getAttribute("UsuarioActual");
+            boolean esAutor = false;
+            boolean esAdmin = false;
 
-                // Recuperar información de cada autor de comentario
-                if (comentarios != null && !comentarios.isEmpty()) {
-                    for (Comentario comentario : comentarios) {
-                        int autorId = comentario.getAutor();
-                        // Evitar duplicados en la búsqueda de la base de datos
-                        if (!autoresComentarios.containsKey(autorId)) {
-                            Usuario autorComentario = ususrv.RecuperarUsuarioPorId(autorId);
-                            if (autorComentario != null) {
-                                autoresComentarios.put(autorId, autorComentario);
-                            }
+            if (usuarioActual != null) {
+                esAutor = publicacion.getAutor() == usuarioActual.getId();
+                esAdmin = usuarioActual.isAdmin();
+            }
+
+            model.addAttribute("esAutor", esAutor);
+            model.addAttribute("esAdmin", esAdmin);
+            model.addAttribute("puedeEditar", esAutor || esAdmin);
+
+            // Recuperar comentarios
+            logger.debug("Recuperando comentarios para la publicación con ID: {}", publicacion.getId());
+            List<Comentario> comentarios = comsrv.recuperarPorPublicacion(publicacion.getId());
+            // Crear un mapa para almacenar los nombres de usuario por ID
+            Map<Integer, Usuario> autoresComentarios = new HashMap<>();
+
+            // Recuperar información de cada autor de comentario
+            if (comentarios != null && !comentarios.isEmpty()) {
+                for (Comentario comentario : comentarios) {
+                    int autorId = comentario.getAutor();
+                    // Evitar duplicados en la búsqueda de la base de datos
+                    if (!autoresComentarios.containsKey(autorId)) {
+                        Usuario autorComentario = ususrv.RecuperarUsuarioPorId(autorId);
+                        if (autorComentario != null) {
+                            autoresComentarios.put(autorId, autorComentario);
                         }
                     }
                 }
-
-                logger.info("Se encontraron {} comentarios para la publicación",
-                        comentarios != null ? comentarios.size() : 0);
-
-                model.addAttribute("publicacion", publicacion);
-                Usuario autor = ususrv.RecuperarUsuarioPorId(publicacion.getAutor());
-                model.addAttribute("autor",autor);
-
-                model.addAttribute("comentarios", comentarios);
-                model.addAttribute("autoresComentarios", autoresComentarios);
-
-                // Verificar si el usuario actual es el autor para mostrar/ocultar opciones de edición
-                boolean esAutor = usuarioId != null && usuarioId.equals(publicacion.getAutor());
-                logger.debug("¿El usuario actual es el autor de la publicación?: {}", esAutor);
-                model.addAttribute("esAutor", esAutor);
-
-                return "verpublicacion"; // Asegúrate de que este nombre coincida exactamente con el nombre del archivo HTML
-            } else {
-                // La publicación no existe
-                Map<String,Object> PublicacionMap = new HashMap<>();
-                PublicacionMap.put("id", publicacion.getId());
-                PublicacionMap.put("autor", publicacion.getAutor());
-                PublicacionMap.put("content", publicacion.getAutor());
-                PublicacionMap.put("imagen", publicacion.getImagen());
-                PublicacionMap.put("f_creacion", publicacion.getF_creacion());
-                PublicacionMap.put("likes",publicacion.getLikes());
-                PublicacionMap.put("comentarios", publicacion.getComentarios());
-                model.addAttribute("PublicacionMap", PublicacionMap);
-                logger.warn("No se encontró ninguna publicación con ID: {}", ID);
-                model.addAttribute("error", "La publicación solicitada no existe");
-                return "error";
             }
+
+            logger.info("Se encontraron {} comentarios para la publicación",
+                    comentarios != null ? comentarios.size() : 0);
+
+            model.addAttribute("publicacion", publicacion);
+            model.addAttribute("autor", autor);
+
+            model.addAttribute("comentarios", comentarios);
+            model.addAttribute("autoresComentarios", autoresComentarios);
+            return "verpublicacion";
         } catch (Exception e) {
-            logger.error("Error al procesar la solicitud de publicación: {}", e.getMessage(), e);
-            model.addAttribute("error", "Ocurrió un error al procesar la solicitud");
+            model.addAttribute("error", "Error al cargar la publicación: " + e.getMessage());
             return "error";
         }
     }
@@ -122,7 +111,7 @@ public class PublicacionCtrl {
     @PostMapping("/publicacion/crear")
     public String crear(String contenido, String imagen64, HttpSession session, Model model) {
         logger.info("Iniciando proceso de creación de publicación");
-        
+
         try {
             // Log información sobre la sesión y el contenido
             Usuario autor = (Usuario) session.getAttribute("UsuarioActual");
@@ -131,42 +120,42 @@ public class PublicacionCtrl {
                 model.addAttribute("error", "Debes iniciar sesión para crear una publicación");
                 return "error";
             }
-            
+
             Integer idAutor = autor.getId();
             logger.info("Usuario autor: ID={}, Nombre={}", idAutor, autor.getFullname());
-            
+
             // Log sobre el contenido de la publicación
-            logger.info("Contenido de la publicación: {} caracteres", 
+            logger.info("Contenido de la publicación: {} caracteres",
                     contenido != null ? contenido.length() : 0);
-            
+
             // Log sobre la imagen
             if (imagen64 != null && !imagen64.isEmpty()) {
                 logger.info("Imagen recibida: {} caracteres en base64", imagen64.length());
             } else {
                 logger.info("No se recibió imagen para la publicación");
             }
-            
+
             // Procesar la imagen si existe
             int idimagen = 0;
             if (imagen64 != null && !imagen64.isEmpty()) {
                 logger.debug("Procesando imagen para la publicación...");
                 Imagen imagen = imsrv.procesarImagen(imagen64);
                 logger.debug("Imagen procesada correctamente");
-                
+
                 logger.debug("Insertando imagen en la base de datos...");
                 idimagen = imsrv.InsertarImagen(imagen.getContenido());
                 logger.info("Imagen insertada con ID: {}", idimagen);
             } else {
                 logger.info("No se insertará imagen (campo vacío)");
             }
-            
+
             // Crear la publicación
             logger.debug("Creando objeto de publicación...");
             Publicacion publicacion = new Publicacion(0, idAutor, contenido, idimagen > 0 ? idimagen : null, null, null, null);
-            
+
             logger.debug("Guardando publicación en la base de datos...");
             int idnuevapublicacion = PublicacionSrv.crearPublicacion(publicacion);
-            
+
             if (idnuevapublicacion != 0) {
                 logger.info("Publicación creada exitosamente con ID: {}", idnuevapublicacion);
                 return "redirect:/publicacion?ID=" + idnuevapublicacion;
@@ -240,6 +229,7 @@ public class PublicacionCtrl {
 
         return response;
     }
+
     @RequestMapping("/publicacion/comentar")
     public String agregarComentario(@RequestParam Integer idPublicacion,
                                     @RequestParam String contenidoComentario,
@@ -305,4 +295,132 @@ public class PublicacionCtrl {
         }
     }
 
+    /**
+     * Méthod para procesar la actualización de una publicación
+     */
+    @PostMapping("/publicacion/actualizar")
+    public String actualizarPublicacion(
+            @RequestParam Integer idPublicacion,
+            @RequestParam String nuevoContenido,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
+        logger.info("Iniciando actualización de publicación ID: {}", idPublicacion);
+
+        try {
+            // Verificar que el usuario esté autenticado
+            Usuario usuarioActual = (Usuario) session.getAttribute("UsuarioActual");
+            if (usuarioActual == null) {
+                logger.warn("Intento de actualizar publicación sin sesión iniciada");
+                redirectAttributes.addFlashAttribute("error", "Debes iniciar sesión para realizar esta acción");
+                return "redirect:/login";
+            }
+
+            // Recuperar la publicación
+            Publicacion publicacion = publisrv.recuperarPorId(idPublicacion);
+            if (publicacion == null) {
+                logger.warn("Publicación no encontrada: {}", idPublicacion);
+                redirectAttributes.addFlashAttribute("error", "La publicación no existe");
+                return "redirect:/main";
+            }
+
+            // Verificar si el usuario es el autor o es administrador
+            boolean esAutor = publicacion.getAutor() == usuarioActual.getId();
+            boolean esAdmin = usuarioActual.isAdmin();
+
+            if (!esAutor && !esAdmin) {
+                logger.warn("Usuario {} sin permisos para editar publicación {}", usuarioActual.getUsername(), idPublicacion);
+                redirectAttributes.addFlashAttribute("error", "No tienes permisos para modificar esta publicación");
+                return "redirect:/publicacion?ID=" + idPublicacion;
+            }
+
+            // Validar el contenido
+            if (nuevoContenido == null || nuevoContenido.trim().isEmpty()) {
+                logger.warn("Contenido vacío en actualización de publicación {}", idPublicacion);
+                redirectAttributes.addFlashAttribute("error", "El contenido no puede estar vacío");
+                return "redirect:/publicacion?ID=" + idPublicacion;
+            }
+
+            // Actualizar la publicación
+            boolean actualizado = publisrv.actualizarContenidoPublicacion(idPublicacion, nuevoContenido);
+
+            if (actualizado) {
+                logger.info("Publicación {} actualizada correctamente por usuario {}", idPublicacion, usuarioActual.getUsername());
+                redirectAttributes.addFlashAttribute("mensaje", "Publicación actualizada correctamente");
+            } else {
+                logger.error("Error al actualizar publicación {}", idPublicacion);
+                redirectAttributes.addFlashAttribute("error", "No se pudo actualizar la publicación");
+            }
+
+            return "redirect:/publicacion?ID=" + idPublicacion;
+
+        } catch (Exception e) {
+            logger.error("Error al actualizar publicación: {}", e.getMessage(), e);
+            redirectAttributes.addFlashAttribute("error", "Error al actualizar la publicación: " + e.getMessage());
+            return "redirect:/publicacion?ID=" + idPublicacion;
+        }
+    }
+
+    /**
+     * Método para eliminar una publicación
+     *
+     * @param idPublicacion      ID de la publicación a eliminar
+     * @param session            Sesión del usuario
+     * @param redirectAttributes Para enviar mensajes de éxito o error
+     * @return Redirección a la página principal
+     */
+    @GetMapping("/publicacion/eliminar")
+    public String borrarPublicacion(
+            @RequestParam Integer idPublicacion,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
+        logger.info("Iniciando proceso de eliminación de publicación ID: {}", idPublicacion);
+
+        try {
+            // Verificar que el usuario esté autenticado
+            Usuario usuarioActual = (Usuario) session.getAttribute("UsuarioActual");
+            if (usuarioActual == null) {
+                logger.warn("Intento de eliminar publicación sin sesión iniciada");
+                redirectAttributes.addFlashAttribute("error", "Debes iniciar sesión para realizar esta acción");
+                return "redirect:/login";
+            }
+
+            // Recuperar la publicación
+            Publicacion publicacion = publisrv.recuperarPorId(idPublicacion);
+            if (publicacion == null) {
+                logger.warn("Publicación no encontrada: {}", idPublicacion);
+                redirectAttributes.addFlashAttribute("error", "La publicación no existe");
+                return "redirect:/main";
+            }
+
+            // Verificar si el usuario es el autor o es administrador
+            boolean esAutor = publicacion.getAutor() == usuarioActual.getId();
+            boolean esAdmin = usuarioActual.isAdmin();
+
+            if (!esAutor && !esAdmin) {
+                logger.warn("Usuario {} sin permisos para eliminar publicación {}", usuarioActual.getUsername(), idPublicacion);
+                redirectAttributes.addFlashAttribute("error", "No tienes permisos para eliminar esta publicación");
+                return "redirect:/publicacion?ID=" + idPublicacion;
+            }
+
+            // Llamar al método borrarPublicacion del servicio
+            boolean eliminado = PublicacionSrv.borrarPublicacion(idPublicacion);
+
+            if (eliminado) {
+                logger.info("Publicación {} eliminada correctamente por usuario {}", idPublicacion, usuarioActual.getUsername());
+                redirectAttributes.addFlashAttribute("mensaje", "Publicación eliminada correctamente");
+                return "redirect:/main"; // Redirigir a la página principal
+            } else {
+                logger.error("Error al eliminar publicación {}", idPublicacion);
+                redirectAttributes.addFlashAttribute("error", "No se pudo eliminar la publicación");
+                return "redirect:/publicacion?ID=" + idPublicacion;
+            }
+
+        } catch (Exception e) {
+            logger.error("Error al eliminar publicación: {}", e.getMessage(), e);
+            redirectAttributes.addFlashAttribute("error", "Error al eliminar la publicación: " + e.getMessage());
+            return "redirect:/main";
+        }
+    }
 }

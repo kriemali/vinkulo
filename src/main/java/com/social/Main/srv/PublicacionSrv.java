@@ -29,6 +29,11 @@ public class PublicacionSrv {
                 ComentarioSrv.borrarComentario(idInt);
             }
         }
+        //Vaciar la lista de comentarios en la publicación para evitar referencias huérfanas
+        Map<String, Object> camposActualizar = new HashMap<>();
+        camposActualizar.put("comments", null);
+        camposActualizar.put("likes", null); // También vaciar los likes para asegurar limpieza completa
+        PublicacionDAO.updatebyId(id, camposActualizar);
         //Finalmente borramos la publicacion actual
         borrado = PublicacionDAO.deletebyId(id);
 
@@ -141,6 +146,42 @@ public class PublicacionSrv {
             camposActualizar.put("likes", nuevosLikes);
 
             return PublicacionDAO.updatebyId(idpublicacion, camposActualizar);
+        }
+    }
+
+    /**
+     * Actualiza el contenido de una publicación
+     * @param idPublicacion ID de la publicación a modificar
+     * @param nuevoContenido Nuevo contenido para la publicación
+     * @return true si la actualización fue exitosa, false en caso contrario
+     */
+    public boolean actualizarContenidoPublicacion(int idPublicacion, String nuevoContenido) {
+        try {
+            // Verificar que la publicación existe
+            Publicacion publicacion = recuperarPorId(idPublicacion);
+            if (publicacion == null) {
+                throw new RuntimeException("La publicación no existe");
+            }
+            
+            // Verificar que el contenido no esté vacío
+            if (nuevoContenido == null || nuevoContenido.trim().isEmpty()) {
+                throw new RuntimeException("El contenido no puede estar vacío");
+            }
+            
+            // Crear mapa con el campo a actualizar
+            Map<String, Object> camposActualizar = new HashMap<>();
+            camposActualizar.put("content", nuevoContenido.trim());
+            
+            // Actualizar la publicación utilizando updatebyId
+            boolean actualizado = PublicacionDAO.updatebyId(idPublicacion, camposActualizar);
+            
+            if (!actualizado) {
+                throw new RuntimeException("Error al actualizar la publicación");
+            }
+            
+            return true;
+        } catch (Exception e) {
+            throw new RuntimeException("Error al actualizar la publicación: " + e.getMessage());
         }
     }
 }

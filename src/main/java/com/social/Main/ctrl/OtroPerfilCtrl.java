@@ -60,9 +60,14 @@ public class OtroPerfilCtrl {
 
                 model.addAttribute("yaSigue", yaSigue);
                 model.addAttribute("esMiPerfil", usuarioActual.getId() == id);
+                
+                // Verificar si el usuario actual es administrador
+                boolean esAdmin = usuarioActual.isAdmin();
+                model.addAttribute("esAdmin", esAdmin);
             } else {
                 model.addAttribute("yaSigue", false);
                 model.addAttribute("esMiPerfil", false);
+                model.addAttribute("esAdmin", false);
             }
             
             // Recuperar las publicaciones del usuario

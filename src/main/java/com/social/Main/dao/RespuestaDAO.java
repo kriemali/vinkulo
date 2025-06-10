@@ -78,7 +78,7 @@ public class RespuestaDAO {
      * @return true o false dependiendo de si se ha borrado una respuesta o no.
      */
     public static boolean deletebyId(int id) {
-        String sql = "DELETE FROM COMENTARIO WHERE id = ?";
+        String sql = "DELETE FROM RESPUESTA WHERE id = ?";
         try (Connection conn = Connect.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
