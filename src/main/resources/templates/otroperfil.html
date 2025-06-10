@@ -1,40 +1,147 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
 <head>
   <meta charset="UTF-8">
   <title>Consulta usuario</title>
   <style>
+    body {
+        font-family: Arial, sans-serif;
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+        background-color: #f0f2f5;
+    }
     .foto_perfil img {
         max-width: 200px;
         max-height: 200px;
         border-radius: 50%;
         border: 3px solid #1877f2;
     }
+    .perfil-container {
+        background-color: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    .perfil-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    .perfil-info {
+        margin-left: 20px;
+    }
+    h2 {
+        color: #1877f2;
+        margin-bottom: 10px;
+    }
+    .btn {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 4px;
+        font-weight: bold;
+        text-decoration: none;
+        cursor: pointer;
+        text-align: center;
+        border: none;
+    }
+    .btn-primary {
+        background-color: #1877f2;
+        color: white;
+    }
+    .btn-primary:hover {
+        background-color: #166fe5;
+    }
+    .btn-secondary {
+        background-color: #e4e6eb;
+        color: #050505;
+    }
+    .btn-secondary:hover {
+        background-color: #d8dadf;
+    }
+    .mensaje {
+        background-color: #e3f2fd;
+        padding: 10px;
+        border-radius: 4px;
+        margin-bottom: 15px;
+    }
+    .error {
+        background-color: #ffebee;
+        padding: 10px;
+        border-radius: 4px;
+        margin-bottom: 15px;
+        color: #c62828;
+    }
+    .navbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: #1877f2;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 4px;
+        margin-bottom: 15px;
+    }
+    .nav-links {
+        display: flex;
+        gap: 15px;
+    }
+    .nav-links a {
+        color: white;
+        text-decoration: none;
+        font-weight: bold;
+    }
   </style>
-
 </head>
 <body>
-<div>
+<!-- Barra de navegación -->
+<div class="navbar">
+  <h2 style="margin: 0;">Red Social</h2>
+  <div class="nav-links">
+    <a th:href="@{/main}">Inicio</a>
+    <a th:href="@{/perfil}">Mi Perfil</a>
+    <a th:href="@{/mensajeria}">Mensajes</a>
+    <a th:href="@{/logout}">Cerrar Sesión</a>
+  </div>
+</div>
+
+<div class="perfil-container">
+  <!-- Mostrar mensaje de éxito si existe -->
+  <div th:if="${mensaje}" th:text="${mensaje}" class="mensaje"></div>
+
   <!-- Mostrar mensaje de error si existe -->
-  <div th:if="${error}" th:text="${error}"></div>
+  <div th:if="${error}" th:text="${error}" class="error"></div>
 
-  <!-- Contenido principal de la publicación -->
-  <article th:if="${usuario != null}">
-    <h2>Usuario</h2>
+  <!-- Contenido principal del perfil -->
+  <div th:if="${usuario != null}">
+    <div class="perfil-header">
+      <!-- Imagen de perfil -->
+      <div class="foto_perfil">
+        <img th:if="${usuario.getFotoperfil() != null}" th:src="@{'/imagen/' + ${usuario.getFotoperfil()}}" alt="Foto de perfil" />
+        <img th:if="${usuario.getFotoperfil() == null}" th:src="@{'/imagen/' + ${1}}" alt="Foto de perfil por defecto" />
+      </div>
 
-    <p>Nombre de Usuario<span th:text="${usuario.getUsername()}"></span></p>
+      <div class="perfil-info">
+        <h2 th:text="${usuario.getUsername()}"></h2>
+        <p th:text="${usuario.getFullname()}"></p>
 
-    <p>Nombre Completo: <span th:text="${usuario.getFullname()}"></span></p>
+        <!-- Botón de seguir (solo si no es mi perfil y no lo sigo aún) -->
+        <div th:if="${!esMiPerfil}">
+          <form th:if="${!yaSigue}" th:action="@{/otroperfil/seguir}" method="post">
+            <input type="hidden" name="idASeguir" th:value="${usuario.getId()}" />
+            <button type="submit" class="btn btn-primary">Seguir</button>
+          </form>
+          <p th:if="${yaSigue}" class="btn btn-secondary">Ya sigues a este usuario</p>
+        </div>
 
-    <!-- Imagen (si existe) -->
-    <div th:if="${usuario.getFotoperfil() != null}" class="foto_perfil">
-      <img th:src="@{'/imagen/' + ${usuario.getFotoperfil()}}" alt="Imagen de la publicación" />
-    </div><article>
-
-    <!-- Imagen (si existe) -->
-    <div th:if="${usuario.getFotoperfil() == null}" class="foto_perfil">
-      <img th:src="@{'/imagen/' + ${1}}" alt="Imagen de la publicación" />
+        <!-- Botón para enviar mensaje -->
+        <a th:if="${!esMiPerfil}" th:href="@{/conversacion(idDestinatario=${usuario.getId()})}" class="btn btn-primary" style="margin-top: 10px;">Enviar mensaje</a>
+      </div>
     </div>
-    <article>
+
+    <!-- Aquí puedes añadir más secciones como publicaciones, amigos en común, etc. -->
+  </div>
+</div>
 </body>
 </html>

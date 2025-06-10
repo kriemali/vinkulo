@@ -137,4 +137,31 @@ public class MensajeDAO {
             return false;
         }
     }
+
+    /**
+     * Obtiene todos los IDs de mensajes en los que un usuario participa (como emisor o receptor)
+     * @param idusuario ID del usuario para buscar sus mensajes
+     * @return Lista de IDs de mensajes ordenados por fecha (más recientes primero)
+     */
+    public static List<Integer> Mensajeria(int idusuario) {
+        List<Integer> mensajes = new ArrayList<>();
+        String sql = "SELECT id FROM MENSAJE WHERE Emisor = ? OR Receptor = ? ORDER BY f_enviado DESC";
+
+        try (Connection conn = Connect.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, idusuario);
+            stmt.setInt(2, idusuario);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    mensajes.add(rs.getInt("id"));
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error MensajeDAO: " + e);
+        }
+
+        return mensajes;
+    }
 }

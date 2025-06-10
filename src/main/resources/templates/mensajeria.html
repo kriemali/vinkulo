@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mensajería</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Panel izquierdo - Lista de conversaciones */
+        .conversations-list {
+            width: 30%;
+            background-color: #ffffff;
+            border-right: 1px solid #e0e0e0;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .conversations-header {
+            padding: 15px;
+            margin: 0;
+            border-bottom: 1px solid #e0e0e0;
+            background-color: #f7f7f7;
+        }
+
+        .conversation-item {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .conversation-item:hover {
+            background-color: #f8f8f8;
+        }
+
+        .conversation-item.active {
+            background-color: #e9f5fe;
+            border-left: 3px solid #2684ff;
+        }
+
+        .conversation-header {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .conversation-preview {
+            color: #666;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 0.9em;
+        }
+
+        .conversation-time {
+            color: #999;
+            font-size: 0.8em;
+            text-align: right;
+        }
+
+        /* Panel derecho - Detalle de la conversación */
+        .conversation-detail {
+            width: 70%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .conversation-header {
+            padding: 15px;
+            background-color: #ffffff;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+        }
+
+        .conversation-username {
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .messages-container {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #f5f5f5;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message {
+            max-width: 70%;
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 15px;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .message-received {
+            background-color: #ffffff;
+            align-self: flex-start;
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-sent {
+            background-color: #dcf8c6;
+            align-self: flex-end;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message-time {
+            font-size: 0.7em;
+            color: #999;
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        .message-input-container {
+            padding: 15px;
+            background-color: #ffffff;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+        }
+
+        .message-input {
+            flex-grow: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            outline: none;
+        }
+
+        .send-button {
+            margin-left: 10px;
+            padding: 10px 20px;
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .send-button:hover {
+            background-color: #45a049;
+        }
+
+        .send-button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .no-conversation-selected {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            background-color: #f5f5f5;
+            color: #666;
+            width: 70%;
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            flex-grow: 1;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            color: #ccc;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #1877f2;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .buscar-usuario {
+            background-color: #f7f7f7;
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .buscar-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            outline: none;
+        }
+
+        .mensaje-enviado-notificacion {
+            background-color: #dcf8c6;
+            padding: 10px;
+            text-align: center;
+            margin: 0 20px 10px;
+            border-radius: 5px;
+            animation: fadeOut 3s forwards;
+            animation-delay: 2s;
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; visibility: hidden; }
+        }
+
+        .button-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loading-indicator {
+            display: none;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+<!-- Barra de navegación -->
+<div class="navbar">
+    <h2 style="margin: 0;">Red Social</h2>
+    <div class="nav-links">
+        <a th:href="@{/main}">Inicio</a>
+        <a th:href="@{/perfil}">Mi Perfil</a>
+        <a th:href="@{/mensajeria}" style="text-decoration: underline;">Mensajes</a>
+        <a th:href="@{/logout}">Cerrar Sesión</a>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Panel izquierdo - Lista de conversaciones -->
+    <div class="conversations-list">
+        <h2 class="conversations-header">Mensajes</h2>
+
+        <!-- Sección de búsqueda de usuarios -->
+        <div class="buscar-usuario">
+            <input type="text" placeholder="Buscar usuario..." class="buscar-input">
+        </div>
+
+        <!-- Listar todas las conversaciones del usuario -->
+        <div th:if="${mensajes != null && !mensajes.isEmpty()}">
+            <!-- Creamos un mapa para mantener un registro de las últimas conversaciones con cada usuario -->
+            <div th:with="conversacionesPorUsuario = ${new java.util.HashMap()}">
+
+                <!-- Primero, agrupamos los mensajes por el otro usuario involucrado -->
+                <div th:each="mensaje : ${mensajes}">
+                    <div th:with="otroUsuarioId = ${mensaje.getEmisor() == usuarioActual.getId() ? mensaje.getReceptor() : mensaje.getEmisor()}">
+                        <!-- Solo guardamos el mensaje más reciente para cada usuario -->
+                        <div th:if="${!conversacionesPorUsuario.containsKey(otroUsuarioId) ||
+                                         conversacionesPorUsuario.get(otroUsuarioId).getF_enviado().isBefore(mensaje.getF_enviado())}">
+                            <div th:with="_ = ${conversacionesPorUsuario.put(otroUsuarioId, mensaje)}"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ahora iteramos por las conversaciones únicas -->
+                <div th:each="entry : ${conversacionesPorUsuario.entrySet()}"
+                     class="conversation-item"
+                     th:classappend="${destinatario != null && destinatario.getId() == entry.key ? 'active' : ''}"
+                     th:onclick="'window.location.href=\'/conversacion?idDestinatario=' + ${entry.key} + '\''">
+
+                    <div th:with="otroUsuario = ${usuariosInfo.get(entry.key)}">
+                        <div class="conversation-header" th:text="${otroUsuario != null ? otroUsuario.getUsername() : 'Usuario #' + entry.key}"></div>
+                        <div class="conversation-preview" th:text="${#strings.abbreviate(entry.value.getContenido(), 50)}"></div>
+                        <div class="conversation-time" th:text="${#temporals.format(entry.value.getF_enviado(), 'dd/MM/yyyy HH:mm')}"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estado vacío - cuando no hay mensajes -->
+        <div th:if="${mensajes == null || mensajes.isEmpty()}" class="empty-state">
+            <div class="empty-state-icon">📭</div>
+            <h3>No tienes mensajes</h3>
+            <p>Cuando envíes o recibas mensajes, aparecerán aquí.</p>
+            <p>Puedes usar la búsqueda para encontrar usuarios y comenzar una conversación.</p>
+        </div>
+    </div>
+
+    <!-- Panel derecho - Mostrar conversación si hay un destinatario seleccionado, sino mostrar la pantalla de bienvenida -->
+    <div th:if="${destinatario != null}" class="conversation-detail">
+        <!-- Cabecera de la conversación con el nombre del destinatario -->
+        <div class="conversation-header">
+            <div class="conversation-username" th:text="${destinatario.getUsername()}"></div>
+        </div>
+
+        <!-- Contenedor de mensajes -->
+        <div class="messages-container">
+            <!-- Notificación de mensaje enviado (si existe en el modelo) -->
+            <div th:if="${mensajeEnviado}" class="mensaje-enviado-notificacion">
+                Mensaje enviado correctamente
+            </div>
+
+            <!-- Mostrar cada mensaje de la conversación en orden cronológico -->
+            <div th:each="mensaje : ${mensajes}"
+                 th:class="'message ' + ${mensaje.getEmisor() == usuarioActual.getId() ? 'message-sent' : 'message-received'}">
+                <div th:text="${mensaje.getContenido()}"></div>
+                <div class="message-time" th:text="${#temporals.format(mensaje.getF_enviado(), 'dd/MM/yyyy HH:mm')}"></div>
+            </div>
+        </div>
+
+        <!-- Formulario para enviar mensajes -->
+        <form class="message-input-container" th:action="@{/enviar-mensaje}" method="post" id="mensaje-form">
+            <input type="hidden" name="idDestinatario" th:value="${destinatario.getId()}">
+            <input type="text" name="contenido" class="message-input" placeholder="Escribe un mensaje..." required autocomplete="off">
+            <button type="submit" class="send-button" id="send-button">
+                <div class="button-content">
+                    <span class="button-text">Enviar</span>
+                    <span class="loading-indicator">⏳</span>
+                </div>
+            </button>
+        </form>
+    </div>
+
+    <!-- Panel derecho - Vista previa sin conversación seleccionada -->
+    <div th:if="${destinatario == null}" class="no-conversation-selected">
+        <div style="font-size: 48px; margin-bottom: 20px;">📬</div>
+        <h2>Mensajería</h2>
+        <p>Selecciona una conversación de la lista para ver los mensajes</p>
+        <p>o busca un usuario para iniciar una nueva conversación.</p>
+    </div>
+</div>
+
+<!-- Scripts para mejorar la experiencia de usuario -->
+<script th:if="${destinatario != null}">
+    // Hacer scroll automático al final de la conversación cuando se carga
+    window.onload = function() {
+        var container = document.querySelector('.messages-container');
+        container.scrollTop = container.scrollHeight;
+
+        // Enfocar automáticamente el campo de texto
+        document.querySelector('.message-input').focus();
+    };
+
+    // Enviar mensaje con Enter
+    document.querySelector('.message-input').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            document.querySelector('.send-button').click();
+        }
+    });
+
+    // Controlar el estado del botón de enviar
+    const messageInput = document.querySelector('.message-input');
+    const sendButton = document.querySelector('.send-button');
+
+    // Verificar al cargar la página
+    sendButton.disabled = messageInput.value.trim() === '';
+
+    // Verificar cada vez que cambia el input
+    messageInput.addEventListener('input', function() {
+        sendButton.disabled = this.value.trim() === '';
+    });
+
+    // Mostrar indicador de carga durante el envío
+    document.getElementById('mensaje-form').addEventListener('submit', function() {
+        if (messageInput.value.trim() !== '') {
+            const button = document.getElementById('send-button');
+            button.querySelector('.button-text').style.display = 'none';
+            button.querySelector('.loading-indicator').style.display = 'inline';
+            button.disabled = true;
+        }
+    });
+</script>
+</body>
+</html>
