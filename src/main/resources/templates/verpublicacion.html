@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ver Publicación</title>
+</head>
+<body>
+    <header>
+        <h1>Red Social</h1>
+        <nav>
+            <ul>
+                <li><a th:href="@{/main}">Inicio</a></li>
+                <li><a th:href="@{/publicacion/nueva}">Nueva Publicación</a></li>
+                <li><a th:href="@{/perfil}">Mi Perfil</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div>
+        <!-- Mostrar mensaje de error si existe -->
+        <div th:if="${error}" th:text="${error}"></div>
+
+        <!-- Contenido principal de la publicación -->
+        <article th:if="${publicacion != null}">
+            <h2>Publicación</h2>
+            
+            <!-- ID de la publicación -->
+            <p>ID: <span th:text="${publicacion.getId()}"></span></p>
+            
+            <!-- Información del autor -->
+            <p>Autor ID: <span th:text="${publicacion.getAutor()}"></span></p>
+            
+            <!-- Fecha de creación -->
+            <p>Fecha: <span th:text="${#temporals.format(publicacion.getF_creacion(), 'dd/MM/yyyy HH:mm')}"></span></p>
+            
+            <!-- Contenido de la publicación -->
+            <div>
+                <h3>Contenido:</h3>
+                <p th:text="${publicacion.getContent()}"></p>
+            </div>
+
+          <!-- Imagen (si existe) -->
+          <div th:if="${publicacion.getImagen() != null}" class="publication-image">
+            <img th:src="@{'/imagen/' + ${publicacion.getImagen()}}" alt="Imagen de la publicación" />
+          </div>
+
+
+          <!-- Información de likes -->
+            <div>
+                <h3>Likes:</h3>
+                <p>Total: <span th:text="${publicacion.getLikes() != null ? publicacion.getLikes().length : 0}"></span></p>
+            </div>
+            
+            <!-- Información de comentarios -->
+            <div>
+                <h3>Comentarios:</h3>
+                <p>Total: <span th:text="${publicacion.getComentarios() != null ? publicacion.getComentarios().length : 0}"></span></p>
+            </div>
+            
+            <!-- Botones de acción -->
+            <div>
+                <!-- Opciones de edición solo visibles para el autor -->
+                <div th:if="${esAutor}">
+                    <p>Opciones del autor:</p>
+                    <a th:href="@{/publicacion/editar(id=${publicacion.getId()})}">Editar</a>
+                    <a th:href="@{/publicacion/eliminar(id=${publicacion.getId()})}">Eliminar</a>
+                    <a th:href="@{/crearpublicacion}">Crear</a>
+                </div>
+            </div>
+        </article>
+    </div>
+</body>
+</html>

@@ -1,23 +1,25 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Social App</title>
-    <script>
+    <script th:inline="javascript">
         // Script para procesar las publicaciones al cargar la página
         window.onload = function() {
             // Obtener datos de las publicaciones del modelo
-            var publicacionesJson = '${publicaciones}';
+            var publicacionesJson = /*[[${publicaciones}]]*/ '[]';
             var publicaciones = [];
 
             try {
-                // Intentar parsear si hay datos
-                if (publicacionesJson && publicacionesJson !== '${publicaciones}') {
+                // Con Thymeleaf, ya deberíamos tener el objeto convertido
+                if (typeof publicacionesJson === 'string') {
                     publicaciones = JSON.parse(publicacionesJson);
+                } else {
+                    publicaciones = publicacionesJson || [];
                 }
             } catch (e) {
-                console.error("Error al parsear publicaciones:", e);
+                console.error("Error al procesar publicaciones:", e);
             }
 
             // Contenedor principal donde se mostrarán las publicaciones
@@ -76,6 +78,10 @@
 </head>
 <body>
 <div class="main-container">
+    <div style="margin-top: 20px;">
+        <a th:href="@{/crearpublicacion}">Crear</a>
+    </div>
+    
     <!-- Contenedor principal de publicaciones -->
     <div class="publicaciones">
         <!-- Aquí se generarán dinámicamente las publicaciones mediante JavaScript -->

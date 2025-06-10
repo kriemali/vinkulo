@@ -11,7 +11,7 @@ public class ImagenSrv {
         return id;
     }
 
-    public byte[] RecuperarImagenPorId(int id){
+    public byte[] RecuperarPorId(int id){
         byte[] imagen = ImagenDAO.getbyId(id);
         return imagen;
     }

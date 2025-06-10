@@ -20,7 +20,7 @@ public class LoginCtrl {
     private UsuarioSrv ususrv;
 
     @PostMapping("/login")
-    public RedirectView login(@RequestParam String username, @RequestParam String password, HttpSession session, Model model) {
+    public String login(@RequestParam String username, @RequestParam String password, HttpSession session, Model model) {
         // Crear una instancia del logger para esta clase
         Logger logger = LoggerFactory.getLogger(this.getClass());
 
@@ -33,12 +33,12 @@ public class LoginCtrl {
             session.setAttribute("UsuarioActual", usuario);
             logger.info("Login exitoso para usuario: {}, ID: {}", usuario.getUsername(), usuario.getId());
             logger.info("Redirigiendo a la página de publicación");
-            return new RedirectView("/main.html");
+            return "main";
         } else {
             logger.warn("Intento de login fallido para usuario: {}", username);
             model.addAttribute("Error", "Usuario o clave invalidos");
             logger.info("Redirigiendo de nuevo a la página de login");
-            return new RedirectView("/login");
+            return "index";
         }
     }
 
