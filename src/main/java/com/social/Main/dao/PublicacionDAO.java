@@ -176,13 +176,11 @@ public class PublicacionDAO {
         // Convertir List<Integer> a int[]
         return publicacionesList.stream().mapToInt(i -> i).toArray();
     }
-    public static int[] getMostRecentPublicaciones(int cantidad) {
+    public static int[] getMostRecentPublicaciones() {
         List<Integer> publicacionesList = new ArrayList<>();
-        String sql = "SELECT id FROM PUBLICACION ORDER BY f_creacion DESC LIMIT ?";
+        String sql = "SELECT id FROM PUBLICACION ORDER BY f_creacion DESC";
         try (Connection conn = Connect.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setInt(1, cantidad);
 
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {

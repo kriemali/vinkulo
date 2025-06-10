@@ -271,10 +271,10 @@
         </div>
 
         <!-- Lista de comentarios existentes -->
+        <!-- Modificar la sección de comentarios existentes en verpublicacion.html -->
         <div th:if="${comentarios != null && !comentarios.isEmpty()}">
             <div th:each="comentario : ${comentarios}" class="comentario">
                 <div class="comentario-header">
-                    <!-- Aquí podrías buscar el nombre del autor por su ID si es necesario -->
                     <div class="comentario-autor" th:text="${autoresComentarios.containsKey(comentario.getAutor()) ? autoresComentarios.get(comentario.getAutor()).getUsername() : 'Usuario desconocido'}"></div>
                     <div class="comentario-fecha" th:if="${comentario.getF_creacion() != null}"
                          th:text="${#temporals.format(comentario.getF_creacion(), 'dd/MM/yyyy HH:mm')}"></div>
@@ -287,7 +287,18 @@
                     <span th:text="${comentario.getLikes().length} + ' me gusta'"></span>
                 </div>
 
-                <!-- Aquí podrías añadir un botón para responder al comentario si implementas esa funcionalidad -->
+                <!-- Mostrar número de respuestas y botón para ver detalles -->
+                <div class="comentario-acciones" style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center;">
+                    <span th:if="${comentario.getRespuestas() != null}" 
+                          th:text="${comentario.getRespuestas().length} + ' respuestas'"
+                          style="color: #65676b; font-size: 0.9em;">
+                        0 respuestas
+                    </span>
+                    <a th:href="@{/comentario(id=${comentario.getId()})}" 
+                       style="background-color: #e4e6eb; color: #050505; padding: 5px 10px; border-radius: 4px; text-decoration: none; font-size: 0.9em;">
+                        Ver comentario y responder
+                    </a>
+                </div>
             </div>
         </div>
 

@@ -31,7 +31,7 @@ public class ImagenCtrl {
             Imagen imagen = new Imagen(id,imsrv.RecuperarPorId(id));
 
             if (imagen != null && imagen.getContenido() != null) {
-                logger.info("Imagen encontrada, tamaño: {} bytes", imagen.getContenido().length);
+                //logger.info("Imagen encontrada, tamaño: {} bytes", imagen.getContenido().length);
 
                 // Determinar el tipo de contenido (puedes mejorarlo detectando el tipo real)
                 HttpHeaders headers = new HttpHeaders();

@@ -228,8 +228,13 @@
         <div th:each="publicacion, status : ${publicaciones}" class="publicacion">
             <!-- Información del autor y fecha -->
             <div class="publicacion-cabecera">
-                <div class="publicacion-autor" th:text="${publicacion.getAutor()}">
-                    Nombre del autor
+                <div class="publicacion-autor">
+                    <a th:href="@{/otroperfil(id=${publicacion.getAutor()})}" 
+                       th:text="${autoresInfo.get(publicacion.getAutor()) != null ? 
+                               autoresInfo.get(publicacion.getAutor()).getUsername() : 
+                               'Usuario #' + publicacion.getAutor()}">
+                        Nombre del autor
+                    </a>
                 </div>
                 <div class="publicacion-fecha" th:text="${#temporals.format(publicacion.getF_creacion(), 'dd/MM/yyyy HH:mm')}">
                     Fecha de publicación
@@ -265,20 +270,13 @@
 
             <!-- Sección de comentarios -->
             <div class="publicacion-comentarios">
-                <h4>Comentarios</h4>
-                <!-- Si hay comentarios, mostrar los primeros (máximo 3) -->
-                <div th:if="${publicacion.getComentarios() != null && publicacion.getComentarios().length > 0}">
-                    <!-- Nota: Esto es un ejemplo simplificado. En realidad, necesitarías
-                         recuperar los comentarios completos de la base de datos -->
-                    <div class="comentario" th:if="${publicacion.getComentarios().length > 0}">
-                        Comentario 1
-                    </div>
-                    <div class="comentario" th:if="${publicacion.getComentarios().length > 1}">
-                        Comentario 2
-                    </div>
-                    <div class="comentario" th:if="${publicacion.getComentarios().length > 2}">
-                        Comentario 3
-                    </div>
+                <h4>
+                    Comentarios 
+                    <span th:text="'(' + (${publicacion.getComentarios() != null ? publicacion.getComentarios().length : 0}) + ')'"></span>
+                </h4>
+                <!-- Botón para ver todos los comentarios -->
+                <div th:if="${publicacion.getComentarios() != null && publicacion.getComentarios().length > 0}" 
+                     style="text-align: center; margin-top: 10px;">
                 </div>
                 <!-- Si no hay comentarios -->
                 <div th:if="${publicacion.getComentarios() == null || publicacion.getComentarios().length == 0}"

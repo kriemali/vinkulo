@@ -96,7 +96,7 @@ public class PublicacionSrv {
 
     public List<Publicacion> recuperarPublicaciones(){
         List<Publicacion> listaDevolver = new ArrayList<>();
-        int[] listaIdPublicaciones = PublicacionDAO.getMostRecentPublicaciones(5);
+        int[] listaIdPublicaciones = PublicacionDAO.getMostRecentPublicaciones();
         for (int idPublicacion : listaIdPublicaciones){
             Publicacion publicacionActual = PublicacionDAO.getbyId(idPublicacion);
             listaDevolver.add(publicacionActual);
