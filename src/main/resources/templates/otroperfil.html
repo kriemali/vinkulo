@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Consulta usuario</title>
+  <style>
+    .foto_perfil img {
+        max-width: 200px;
+        max-height: 200px;
+        border-radius: 50%;
+        border: 3px solid #1877f2;
+    }
+  </style>
+
+</head>
+<body>
+<div>
+  <!-- Mostrar mensaje de error si existe -->
+  <div th:if="${error}" th:text="${error}"></div>
+
+  <!-- Contenido principal de la publicación -->
+  <article th:if="${usuario != null}">
+    <h2>Usuario</h2>
+
+    <p>Nombre de Usuario<span th:text="${usuario.getUsername()}"></span></p>
+
+    <p>Nombre Completo: <span th:text="${usuario.getFullname()}"></span></p>
+
+    <!-- Imagen (si existe) -->
+    <div th:if="${usuario.getFotoperfil() != null}" class="foto_perfil">
+      <img th:src="@{'/imagen/' + ${usuario.getFotoperfil()}}" alt="Imagen de la publicación" />
+    </div><article>
+
+    <!-- Imagen (si existe) -->
+    <div th:if="${usuario.getFotoperfil() == null}" class="foto_perfil">
+      <img th:src="@{'/imagen/' + ${1}}" alt="Imagen de la publicación" />
+    </div>
+    <article>
+</body>
+</html>

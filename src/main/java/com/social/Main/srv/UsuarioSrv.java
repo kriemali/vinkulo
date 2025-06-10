@@ -14,7 +14,6 @@ import java.util.Map;
 @Service
 public class UsuarioSrv {
     /**
-     *
      * @param usuario
      * @return userid
      * Comprueba que no exista el usuario por nombre de usuario, en caso afirmativo lo crea y devuelve el id del usuario creado.
@@ -33,7 +32,6 @@ public class UsuarioSrv {
     }
 
     /**
-     *
      * @param id
      * @return Usuario usuario
      * Comprueba si existe el usuario, en caso postivo devuelve un objeto usuario con toda la información de este.
@@ -51,10 +49,8 @@ public class UsuarioSrv {
     }
 
     /**
-     *
      * @param idSolicita
-     * @param idRecibe
-     * Se encarga de hacer que el usuario solicitante siga al receptor metiendo el id del receptor en la lista de amigos del solicitante
+     * @param idRecibe   Se encarga de hacer que el usuario solicitante siga al receptor metiendo el id del receptor en la lista de amigos del solicitante
      */
     public void SeguirPersona(int idSolicita, int idRecibe) {
         Usuario usuario = UsuarioDAO.getbyId(idSolicita);
@@ -93,7 +89,6 @@ public class UsuarioSrv {
     }
 
     /**
-     *
      * @param id
      * @return borrado (t/f)
      * Borra primero lo relacionado con el usuario y posteriormente lo borra él
@@ -129,7 +124,6 @@ public class UsuarioSrv {
     }
 
     /**
-     *
      * @param idUsuario
      * @param nuevaFoto
      * @return realizado (t/f)
@@ -145,18 +139,31 @@ public class UsuarioSrv {
         return realizado;
     }
 
-    public boolean validarUsuario(String username, String password){
+    public boolean validarUsuario(String username, String password) {
         boolean valido = false;
         Usuario usuario = UsuarioDAO.getByUsername(username);
-        if (username.equals(usuario.getUsername()) && password.equals(usuario.getPassword())){
+        if (username.equals(usuario.getUsername()) && password.equals(usuario.getPassword())) {
             valido = true;
         }
         return valido;
     }
 
-    public Usuario RecuperarPorUsuario(String username){
+    public Usuario RecuperarPorUsuario(String username) {
         Usuario usuario = UsuarioDAO.getByUsername(username);
         return usuario;
+    }
+
+    public List<Usuario> Buscador(String cadena) {
+        List<Integer> resultados = UsuarioDAO.Buscador(cadena);
+        List<Usuario> usuarios = new ArrayList<>();
+
+        for (Integer id : resultados) {
+            Usuario usuario = RecuperarUsuarioPorId(id);
+            if (usuario != null) {
+                usuarios.add(usuario);
+            }
+        }
+        return usuarios;
     }
 
 }

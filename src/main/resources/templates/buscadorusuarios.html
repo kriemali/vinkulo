@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscador de Usuarios</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .search-container {
+            margin-bottom: 30px;
+        }
+        .search-form {
+            display: flex;
+            gap: 10px;
+        }
+        .search-input {
+            flex-grow: 1;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .search-button {
+            padding: 8px 16px;
+            background-color: #4285f4;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .results-container {
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+        .user-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 8px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+        }
+        .user-info {
+            flex-grow: 1;
+        }
+        .view-profile-btn {
+            padding: 6px 12px;
+            background-color: #34a853;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .no-results {
+            color: #666;
+            font-style: italic;
+            padding: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Buscador de Usuarios</h1>
+    
+    <div class="search-container">
+        <form class="search-form" th:action="@{/buscador}" method="get">
+            <input 
+                type="text" 
+                name="cadena" 
+                class="search-input" 
+                placeholder="Buscar por nombre o usuario..." 
+                th:value="${param.cadena}"
+                required>
+            <button type="submit" class="search-button">Buscar</button>
+        </form>
+    </div>
+    
+    <div class="results-container">
+        <h2 th:if="${param.cadena != null}">Resultados para: <span th:text="${param.cadena}"></span></h2>
+        
+        <!-- Mostrar mensaje cuando no hay resultados -->
+        <div class="no-results" th:if="${usuarios != null && usuarios.isEmpty()}">
+            No se encontraron usuarios que coincidan con tu búsqueda.
+        </div>
+        
+        <!-- Lista de usuarios encontrados -->
+        <div th:if="${usuarios != null && !usuarios.isEmpty()}">
+            <div class="user-item" th:each="usuario : ${usuarios}">
+                <div class="user-info">
+                    <strong th:text="${'(' + usuario.getFullname() + ') ' + usuario.getUsername()}"></strong>
+                </div>
+                <a th:href="@{/otroperfil(id=${usuario.getId()})}" class="view-profile-btn">Ver perfil</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

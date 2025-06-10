@@ -214,4 +214,37 @@ public class UsuarioDAO {
         }
         return usuario;
     }
+    
+    public static List<Integer> Buscador(String usuario) {
+    List<Integer> resultados = new ArrayList<>();
+    String sql = "SELECT id FROM Usuario WHERE username ILIKE ? OR fullname ILIKE ?";
+    
+    // Si el parámetro está vacío o es nulo, devolver lista vacía
+    if (usuario == null || usuario.trim().isEmpty()) {
+        return resultados;
+    }
+    
+    // Preparar el patrón de búsqueda para usar con LIKE
+    String patron = "%" + usuario + "%";
+    
+    try (Connection conn = Connect.getConnection();
+         PreparedStatement stmt = conn.prepareStatement(sql)) {
+        
+        // Configurar los parámetros para la búsqueda
+        stmt.setString(1, patron);
+        stmt.setString(2, patron);
+        
+        // Ejecutar la consulta
+        try (ResultSet rs = stmt.executeQuery()) {
+            while (rs.next()) {
+                resultados.add(rs.getInt("id"));
+            }
+        }
+    } catch (SQLException e) {
+        System.err.println("Error en la búsqueda de usuarios: " + e.getMessage());
+        e.printStackTrace();
+    }
+    
+    return resultados;
+}
 }
