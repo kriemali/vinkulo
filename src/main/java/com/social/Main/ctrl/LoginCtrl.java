@@ -33,7 +33,7 @@ public class LoginCtrl {
             session.setAttribute("UsuarioActual", usuario);
             logger.info("Login exitoso para usuario: {}, ID: {}", usuario.getUsername(), usuario.getId());
             logger.info("Redirigiendo a la página de publicación");
-            return "main";
+            return "redirect:/main";
         } else {
             logger.warn("Intento de login fallido para usuario: {}", username);
             model.addAttribute("Error", "Usuario o clave invalidos");

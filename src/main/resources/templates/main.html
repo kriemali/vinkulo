@@ -1,92 +1,262 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Social App</title>
-    <script th:inline="javascript">
-        // Script para procesar las publicaciones al cargar la página
-        window.onload = function() {
-            // Obtener datos de las publicaciones del modelo
-            var publicacionesJson = /*[[${publicaciones}]]*/ '[]';
-            var publicaciones = [];
-
-            try {
-                // Con Thymeleaf, ya deberíamos tener el objeto convertido
-                if (typeof publicacionesJson === 'string') {
-                    publicaciones = JSON.parse(publicacionesJson);
-                } else {
-                    publicaciones = publicacionesJson || [];
-                }
-            } catch (e) {
-                console.error("Error al procesar publicaciones:", e);
-            }
-
-            // Contenedor principal donde se mostrarán las publicaciones
-            var contenedor = document.querySelector('.publicaciones');
-            contenedor.innerHTML = ''; // Limpiar contenedor
-
-            // Si no hay publicaciones, mostrar mensaje
-            if (!publicaciones || publicaciones.length === 0) {
-                contenedor.innerHTML = '<div class="sin-publicaciones">No hay publicaciones disponibles</div>';
-                return;
-            }
-
-            // Generar HTML para cada publicación
-            publicaciones.forEach(function(publicacion) {
-                var publicacionHTML = `
-                    <div class="publicacion">
-                        <!-- Información del autor y fecha -->
-                        <div class="publicacion-cabecera">
-                            <div class="publicacion-autor">${publicacion.autor}</div>
-                            <div class="publicacion-fecha">${publicacion.f_creacion}</div>
-                        </div>
-
-                        <!-- Imagen de la publicación (si existe) -->
-                        ${publicacion.imagen ?
-                            `<div class="publicacion-imagen">
-                                <img src="ruta_imagen/${publicacion.imagen}.jpg" alt="Imagen publicación">
-                            </div>` : ''}
-
-                        <!-- Contenido textual de la publicación -->
-                        <div class="publicacion-contenido">
-                            ${publicacion.content}
-                        </div>
-
-                        <!-- Botón de me gusta y contador -->
-                        <div class="publicacion-acciones">
-                            <button class="boton-like">Me gusta</button>
-                            <span class="contador-likes">${publicacion.likes ? publicacion.likes.length : 0} likes</span>
-                        </div>
-
-                        <!-- Sección de comentarios -->
-                        <div class="publicacion-comentarios">
-                            <h4>Comentarios</h4>
-                            ${publicacion.comentarios && publicacion.comentarios.length > 0 ?
-                                `<div class="comentario">${publicacion.comentarios[0] || ''}</div>
-                                 <div class="comentario">${publicacion.comentarios[1] || ''}</div>
-                                 <div class="comentario">${publicacion.comentarios[2] || ''}</div>` :
-                                '<div class="sin-comentarios">No hay comentarios</div>'}
-                        </div>
-                    </div>
-                `;
-
-                contenedor.innerHTML += publicacionHTML;
-            });
-        };
-    </script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f0f2f5;
+        }
+        
+        .main-container {
+            width: 100%;
+        }
+        
+        .publicaciones {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .publicacion {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .publicacion-cabecera {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .publicacion-autor {
+            font-weight: bold;
+            color: #1877f2;
+        }
+        
+        .publicacion-fecha {
+            color: #65676b;
+            font-size: 0.9em;
+        }
+        
+        .publicacion-contenido {
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+        
+        .publicacion-imagen {
+            width: 100%;
+            margin: 10px 0;
+            text-align: center;
+        }
+        
+        .publicacion-imagen img {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 8px;
+        }
+        
+        .publicacion-acciones {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+        
+        .boton-like {
+            background-color: #1877f2;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .contador-likes {
+            color: #65676b;
+        }
+        
+        .publicacion-comentarios {
+            margin-top: 15px;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+        
+        .publicacion-comentarios h4 {
+            margin-top: 0;
+            color: #65676b;
+        }
+        
+        .comentario {
+            background-color: #f0f2f5;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .sin-publicaciones {
+            background-color: white;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            color: #65676b;
+        }
+        
+        .cargando {
+            display: none; /* No es necesario con Thymeleaf */
+        }
+        
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #1877f2;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .navbar h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+        
+        .boton-crear {
+            display: block;
+            background-color: #1877f2;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .ver-mas {
+            display: block;
+            text-align: right;
+            margin-top: 5px;
+        }
+        
+        .ver-mas a {
+            color: #1877f2;
+            text-decoration: none;
+        }
+    </style>
 </head>
 <body>
-<div class="main-container">
-    <div style="margin-top: 20px;">
-        <a th:href="@{/crearpublicacion}">Crear</a>
+    <!-- Barra de navegación -->
+    <div class="navbar">
+        <h1>Red Social</h1>
+        <div class="nav-links">
+            <a th:href="@{/main}">Inicio</a>
+            <a th:href="@{/perfil}">Mi Perfil</a>
+            <a th:href="@{/logout}">Cerrar Sesión</a>
+        </div>
     </div>
-    
-    <!-- Contenedor principal de publicaciones -->
-    <div class="publicaciones">
-        <!-- Aquí se generarán dinámicamente las publicaciones mediante JavaScript -->
-        <div class="cargando">Cargando publicaciones...</div>
+
+    <div class="main-container">
+        <!-- Botón para crear nueva publicación -->
+        <a th:href="@{/crearpublicacion}" class="boton-crear">Crear Nueva Publicación</a>
+        
+        <!-- Contenedor principal de publicaciones -->
+        <div class="publicaciones">
+            <!-- Mensaje si no hay publicaciones -->
+            <div th:if="${#lists.isEmpty(publicaciones)}" class="sin-publicaciones">
+                <p>No hay publicaciones disponibles</p>
+                <p>¡Sé el primero en compartir algo!</p>
+            </div>
+            
+            <!-- Iteración sobre las publicaciones usando Thymeleaf -->
+            <div th:each="publicacion : ${publicaciones}" class="publicacion">
+                <!-- Información del autor y fecha -->
+                <div class="publicacion-cabecera">
+                    <div class="publicacion-autor" th:text="${publicacion.getAutor()}">
+                        Nombre del autor
+                    </div>
+                    <div class="publicacion-fecha" th:text="${#temporals.format(publicacion.getF_creacion(), 'dd/MM/yyyy HH:mm')}">
+                        Fecha de publicación
+                    </div>
+                </div>
+                
+                <!-- Contenido textual de la publicación -->
+                <div class="publicacion-contenido" th:text="${publicacion.getContent()}">
+                    Contenido de la publicación
+                </div>
+                
+                <!-- Imagen de la publicación (si existe) -->
+                <div th:if="${publicacion.getImagen() != null}" class="publicacion-imagen">
+                    <img th:src="@{'/imagen/' + ${publicacion.getImagen()}}" alt="Imagen de la publicación">
+                </div>
+                
+                <!-- Botón de me gusta y contador -->
+                <div class="publicacion-acciones">
+                    <button class="boton-like">Me gusta</button>
+                    <span class="contador-likes" 
+                          th:text="${publicacion.getLikes() != null ? publicacion.getLikes().length : 0} + ' likes'">
+                        0 likes
+                    </span>
+                    <div class="ver-mas">
+                        <a th:href="@{/publicacion(ID=${publicacion.getId()})}">Ver publicación completa</a>
+                    </div>
+                </div>
+                
+                <!-- Sección de comentarios -->
+                <div class="publicacion-comentarios">
+                    <h4>Comentarios</h4>
+                    <!-- Si hay comentarios, mostrar los primeros (máximo 3) -->
+                    <div th:if="${publicacion.getComentarios() != null && publicacion.getComentarios().length > 0}">
+                        <!-- Nota: Esto es un ejemplo simplificado. En realidad, necesitarías 
+                             recuperar los comentarios completos de la base de datos -->
+                        <div class="comentario" th:if="${publicacion.getComentarios().length > 0}">
+                            Comentario 1
+                        </div>
+                        <div class="comentario" th:if="${publicacion.getComentarios().length > 1}">
+                            Comentario 2
+                        </div>
+                        <div class="comentario" th:if="${publicacion.getComentarios().length > 2}">
+                            Comentario 3
+                        </div>
+                    </div>
+                    <!-- Si no hay comentarios -->
+                    <div th:if="${publicacion.getComentarios() == null || publicacion.getComentarios().length == 0}" 
+                         class="sin-comentarios">
+                        No hay comentarios
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-</div>
 </body>
 </html>

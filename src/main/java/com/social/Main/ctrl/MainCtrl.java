@@ -7,6 +7,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 import java.util.List;
 
@@ -22,12 +23,12 @@ public class MainCtrl {
      * @param model el modelo para pasar datos a la vista
      * @return la vista principal con las publicaciones
      */
-    @GetMapping("/main")
+    @RequestMapping("/main")
     public String mostrarPublicaciones(Model model) {
         // Obtener las publicaciones más recientes (máximo 5)
         List<Publicacion> publicaciones = publicacionSrv.recuperarPublicaciones();
         model.addAttribute("publicaciones", publicaciones);
-        return "Main";
+        return "main";
     }
 }
 
