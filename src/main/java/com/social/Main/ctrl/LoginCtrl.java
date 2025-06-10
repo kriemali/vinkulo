@@ -42,5 +42,25 @@ public class LoginCtrl {
         }
     }
 
+    @RequestMapping("/logout")
+    public String logout(HttpSession session, Model model) {
+        // Crear una instancia del logger para esta clase
+        Logger logger = LoggerFactory.getLogger(this.getClass());
+
+        // Obtener el usuario antes de eliminar la sesión para poder registrarlo
+        Usuario usuario = (Usuario) session.getAttribute("UsuarioActual");
+
+        if (usuario != null) {
+            logger.info("Cierre de sesión para usuario: {}, ID: {}", usuario.getUsername(), usuario.getId());
+        } else {
+            logger.warn("Intento de cierre de sesión sin usuario en sesión");
+        }
+
+        // Eliminar usuario de la sesión
+        session.removeAttribute("UsuarioActual");
+        logger.info("Sesión finalizada correctamente");
+
+        return "index";
+    }
 }
 

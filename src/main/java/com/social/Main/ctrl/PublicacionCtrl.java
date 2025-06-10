@@ -10,17 +10,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.view.RedirectView;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -67,6 +64,23 @@ public class PublicacionCtrl {
                 // La publicación existe, mostrarla
                 logger.debug("Recuperando comentarios para la publicación con ID: {}", publicacion.getId());
                 List<Comentario> comentarios = comsrv.recuperarPorPublicacion(publicacion.getId());
+                // Crear un mapa para almacenar los nombres de usuario por ID
+                Map<Integer, Usuario> autoresComentarios = new HashMap<>();
+
+                // Recuperar información de cada autor de comentario
+                if (comentarios != null && !comentarios.isEmpty()) {
+                    for (Comentario comentario : comentarios) {
+                        int autorId = comentario.getAutor();
+                        // Evitar duplicados en la búsqueda de la base de datos
+                        if (!autoresComentarios.containsKey(autorId)) {
+                            Usuario autorComentario = ususrv.RecuperarUsuarioPorId(autorId);
+                            if (autorComentario != null) {
+                                autoresComentarios.put(autorId, autorComentario);
+                            }
+                        }
+                    }
+                }
+
                 logger.info("Se encontraron {} comentarios para la publicación",
                         comentarios != null ? comentarios.size() : 0);
 
@@ -75,6 +89,7 @@ public class PublicacionCtrl {
                 model.addAttribute("autor",autor);
 
                 model.addAttribute("comentarios", comentarios);
+                model.addAttribute("autoresComentarios", autoresComentarios);
 
                 // Verificar si el usuario actual es el autor para mostrar/ocultar opciones de edición
                 boolean esAutor = usuarioId != null && usuarioId.equals(publicacion.getAutor());
@@ -185,5 +200,109 @@ public class PublicacionCtrl {
         }
     }
 
+    @GetMapping("/publicacionlike")
+    @ResponseBody
+    public Map<String, Object> darlike(@RequestParam Integer idpublicacion,
+                                       @RequestParam Integer idusuario,
+                                       HttpSession session) {
+        Map<String, Object> response = new HashMap<>();
+
+        try {
+            // Verificar que el usuario está autenticado
+            Usuario usuarioActual = (Usuario) session.getAttribute("UsuarioActual");
+            if (usuarioActual == null || usuarioActual.getId() != idusuario) {
+                response.put("success", false);
+                response.put("message", "No autorizado");
+                return response;
+            }
+
+            // Llamar al servicio para dar like
+            boolean resultado = publisrv.darlike(idpublicacion, idusuario);
+
+            if (resultado) {
+                // Si fue exitoso, obtener la publicación actualizada para devolver el nuevo contador
+                Publicacion publicacionActualizada = publisrv.recuperarPorId(idpublicacion);
+                int totalLikes = (publicacionActualizada.getLikes() != null) ?
+                        publicacionActualizada.getLikes().length : 0;
+
+                response.put("success", true);
+                response.put("totalLikes", totalLikes);
+                response.put("message", "Like añadido correctamente");
+            } else {
+                response.put("success", false);
+                response.put("message", "Ya has dado like a esta publicación");
+            }
+        } catch (Exception e) {
+            logger.error("Error al procesar el like: {}", e.getMessage(), e);
+            response.put("success", false);
+            response.put("message", "Error al procesar la solicitud");
+        }
+
+        return response;
+    }
+    @RequestMapping("/publicacion/comentar")
+    public String agregarComentario(@RequestParam Integer idPublicacion,
+                                    @RequestParam String contenidoComentario,
+                                    HttpSession session,
+                                    Model model) {
+        // Obtener el logger para esta clase
+        Logger logger = LoggerFactory.getLogger(this.getClass());
+
+        try {
+            // Verificar que el usuario esté en sesión
+            Usuario usuarioActual = (Usuario) session.getAttribute("UsuarioActual");
+            if (usuarioActual == null) {
+                logger.warn("Intento de comentar sin usuario en sesión");
+                model.addAttribute("error", "Debes iniciar sesión para comentar");
+                return "redirect:/publicacion?ID=" + idPublicacion;
+            }
+
+            // Verificar que la publicación existe
+            Publicacion publicacion = publisrv.recuperarPorId(idPublicacion);
+            if (publicacion == null) {
+                logger.warn("Intento de comentar en una publicación inexistente: {}", idPublicacion);
+                model.addAttribute("error", "La publicación no existe");
+                return "redirect:/main";
+            }
+
+            // Validar el contenido del comentario
+            if (contenidoComentario == null || contenidoComentario.trim().isEmpty()) {
+                logger.warn("Intento de comentar con contenido vacío");
+                model.addAttribute("error", "El comentario no puede estar vacío");
+                return "redirect:/publicacion?ID=" + idPublicacion;
+            }
+
+            // Crear el objeto Comentario con los datos necesarios
+            Comentario nuevoComentario = new Comentario(
+                    0, // El ID se generará automáticamente en la base de datos
+                    usuarioActual.getId(), // ID del autor (usuario en sesión)
+                    idPublicacion, // ID de la publicación
+                    null,
+                    contenidoComentario, // Contenido del comentario
+                    null, // Inicialmente no tiene respuestas
+                    null  // Inicialmente no tiene likes
+            );
+
+            // Llamar al servicio para guardar el comentario
+            boolean comentarioCreado = comsrv.Comentar(idPublicacion, nuevoComentario);
+
+            if (comentarioCreado) {
+                logger.info("Comentario creado exitosamente por el usuario ID: {} en la publicación ID: {}",
+                        usuarioActual.getId(), idPublicacion);
+                model.addAttribute("mensaje", "Comentario agregado con éxito");
+            } else {
+                logger.error("Error al crear el comentario en la publicación ID: {}", idPublicacion);
+                model.addAttribute("error", "No se pudo agregar el comentario");
+            }
+
+            // Redirigir a la página de la publicación
+            return "redirect:/publicacion?ID=" + idPublicacion;
+
+        } catch (Exception e) {
+            logger.error("Error al procesar el comentario: {}", e.getMessage(), e);
+            model.addAttribute("error", "Error al procesar el comentario: " + e.getMessage());
+            return "redirect:/publicacion?ID=" + idPublicacion;
+        }
+    }
 
 }

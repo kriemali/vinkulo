@@ -103,4 +103,44 @@ public class PublicacionSrv {
         }
         return listaDevolver;
     }
+
+    public boolean darlike(Integer idpublicacion, Integer idusuario) {
+        Publicacion publicacion = recuperarPorId(idpublicacion);
+        Long[] likes = publicacion.getLikes();
+
+        // Convertir el ID del usuario a Long para comparar con el array
+        Long idUsuarioLong = idusuario.longValue();
+
+        // Verificar si el array de likes existe
+        if (likes != null) {
+            // Comprobar si el usuario ya dio like
+            for (Long idLike : likes) {
+                if (idLike.equals(idUsuarioLong)) {
+                    // El usuario ya dio like, no hacer nada
+                    return false;
+                }
+            }
+
+            // Si llegamos aquí, el usuario no ha dado like todavía
+            // Crear un nuevo array con un elemento más
+            Long[] nuevosLikes = new Long[likes.length + 1];
+            System.arraycopy(likes, 0, nuevosLikes, 0, likes.length);
+            nuevosLikes[likes.length] = idUsuarioLong;
+
+            // Actualizar la publicación en la base de datos
+            Map<String, Object> camposActualizar = new HashMap<>();
+            camposActualizar.put("likes", nuevosLikes);
+
+            return PublicacionDAO.updatebyId(idpublicacion, camposActualizar);
+        } else {
+            // Si no hay likes previos, crear un nuevo array con un solo elemento
+            Long[] nuevosLikes = new Long[]{idUsuarioLong};
+
+            // Actualizar la publicación en la base de datos
+            Map<String, Object> camposActualizar = new HashMap<>();
+            camposActualizar.put("likes", nuevosLikes);
+
+            return PublicacionDAO.updatebyId(idpublicacion, camposActualizar);
+        }
+    }
 }
