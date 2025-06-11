@@ -2,111 +2,387 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Crear Publicación</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Publicación | VÍNKULO</title>
     <style>
+        :root {
+            --primary-color: #808080;
+            --primary-hover: #666666;
+            --secondary-color: #e0e0e0;
+            --bg-color: #f5f5f5;
+            --text-color: #333333;
+            --text-secondary: #666666;
+            --border-color: #e0e0e0;
+        }
+        
         body {
             font-family: Arial, sans-serif;
             max-width: 800px;
             margin: 0 auto;
             padding: 20px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
         }
-        h1 {
-            color: #333;
-        }
-        form {
-            background-color: #f9f9f9;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        label {
-            display: block;
-            margin-top: 10px;
+        
+        .logo-text {
+            font-size: 1.5rem;
             font-weight: bold;
-        }
-        textarea {
-            width: 100%;
-            height: 150px;
-            padding: 10px;
-            margin-top: 5px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            resize: vertical;
-        }
-        .image-upload {
-            margin: 15px 0;
-        }
-        .image-preview {
-            max-width: 300px;
-            max-height: 300px;
-            margin-top: 10px;
-            display: none;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            padding: 5px;
-        }
-        button {
-            background-color: #4267B2;
             color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 4px;
-            cursor: pointer;
-            margin-top: 20px;
-            font-size: 16px;
+            letter-spacing: 1px;
         }
-        button:hover {
-            background-color: #365899;
-        }
+        
         .navbar {
             display: flex;
             justify-content: space-between;
-            background-color: #4267B2;
-            padding: 10px 20px;
-            border-radius: 4px;
-            margin-bottom: 20px;
+            align-items: center;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
-        .navbar a {
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
             color: white;
             text-decoration: none;
-            margin: 0 10px;
+            font-weight: bold;
+            transition: opacity 0.2s, transform 0.2s;
+            padding: 5px 0;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 0;
+            background-color: white;
+            transition: width 0.3s;
+        }
+        
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        h1 {
+            color: var(--text-color);
+            font-size: 1.8rem;
+            margin: 0;
+        }
+        
+        .boton-link {
+            display: inline-block;
+            background-color: var(--secondary-color);
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+        .boton-link:hover {
+            background-color: #d0d0d0;
+        }
+        
+        form {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-top: 20px;
+            border: 1px solid var(--border-color);
+            transition: box-shadow 0.3s ease;
+        }
+        
+        form:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+            color: var(--text-color);
+            margin-bottom: 8px;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            margin-top: 5px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            resize: vertical;
+            font-family: Arial, sans-serif;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(128, 128, 128, 0.2);
+        }
+        
+        .image-upload {
+            margin: 25px 0;
+            padding: 20px;
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .image-upload:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(128, 128, 128, 0.05);
+        }
+        
+        .image-upload-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        
+        .image-upload-icon {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+        
+        .file-input-container {
+            position: relative;
+            margin-top: 15px;
+        }
+        
+        .custom-file-input {
+            background-color: var(--secondary-color);
+            color: var(--text-secondary);
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: inline-block;
+            transition: all 0.2s;
+            font-weight: bold;
+        }
+        
+        .custom-file-input:hover {
+            background-color: #d0d0d0;
+        }
+        
+        #publicacionImagen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        .image-preview-container {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .image-preview {
+            max-width: 100%;
+            height: auto;
+            max-height: 300px;
+            margin-top: 10px;
+            display: none;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            object-fit: contain;
+            background-color: #f9f9f9;
+        }
+        
+        .preview-controls {
+            display: none;
+            margin-top: 10px;
+        }
+        
+        .remove-image {
+            background-color: #f44336;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+        }
+        
+        .remove-image:hover {
+            background-color: #d32f2f;
+        }
+        
+        .submit-container {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .cancel-button {
+            background-color: var(--secondary-color);
+            color: var(--text-secondary);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+        
+        .cancel-button:hover {
+            background-color: #d0d0d0;
+        }
+        
+        .publish-button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .publish-button:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+        
+        .publish-button:active {
+            transform: translateY(0);
+        }
+        
+        .publish-icon {
+            font-size: 1.2rem;
+        }
+        
+        .char-counter {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-align: right;
+            margin-top: 5px;
+        }
+        
+        .error-message {
+            color: #d73a49;
+            background-color: #ffeef0;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 40px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
         }
     </style>
     <!-- Incluimos el script de utilidades para el manejo de imágenes -->
     <script src="/js/script.js"></script>
 </head>
 <body>
+    <!-- Barra de navegación -->
     <div class="navbar">
-        <div>
+        <div class="logo-text">VÍNKULO</div>
+        <div class="nav-links">
             <a th:href="@{/main}">Inicio</a>
-            <a th:href="@{/crearpublicacion}">Nueva Publicación</a>
-        </div>
-        <div>
+            <a th:href="@{/mensajeria}">Mensajería</a>
             <a th:href="@{/perfil}">Mi Perfil</a>
+            <a th:href="@{/abrirbuscador}">Buscar</a>
             <a th:href="@{/logout}">Cerrar Sesión</a>
         </div>
     </div>
     
-    <h1>Crear Nueva Publicación</h1>
+    <div class="page-header">
+        <h1>Crear Nueva Publicación</h1>
+        <a th:href="@{/main}" class="boton-link">← Volver al inicio</a>
+    </div>
     
     <form action="/publicacion/crear" method="post" id="publicacionForm">
         <div>
             <label for="contenido">¿Qué quieres compartir?</label>
             <textarea id="contenido" name="contenido" required placeholder="Escribe aquí tu publicación..."></textarea>
+            <div class="char-counter"><span id="charCount">0</span> caracteres</div>
         </div>
         
         <div class="image-upload">
-            <label for="publicacionImagen">Añadir imagen (opcional):</label>
-            <input type="file" id="publicacionImagen" accept="image/*">
+            <label class="image-upload-label">
+                <span class="image-upload-icon">📷</span>
+                <span>Añadir imagen (opcional)</span>
+            </label>
+            
+            <div class="file-input-container">
+                <div class="custom-file-input">Seleccionar imagen</div>
+                <input type="file" id="publicacionImagen" accept="image/*">
+            </div>
+            
             <!-- Campo oculto para almacenar la imagen en base64 -->
             <input type="hidden" name="imagen64" id="imagen64Bytes">
             
             <!-- Previsualización de la imagen -->
-            <img id="imagePreview" class="image-preview" src="#" alt="Vista previa de la imagen">
+            <div class="image-preview-container">
+                <img id="imagePreview" class="image-preview" src="#" alt="Vista previa de la imagen">
+                <div class="preview-controls" id="previewControls">
+                    <button type="button" class="remove-image" id="removeImage">Eliminar imagen</button>
+                </div>
+            </div>
         </div>
         
-        <button type="submit">Publicar</button>
+        <div class="error-message" id="errorMessage"></div>
+        
+        <div class="submit-container">
+            <button type="button" class="cancel-button" onclick="window.location.href='/main'">Cancelar</button>
+            <button type="submit" class="publish-button">
+                <span class="publish-icon">📝</span>
+                Publicar
+            </button>
+        </div>
     </form>
+    
+    <div class="footer">
+        &copy; 2025 VÍNKULO - Tu espacio para conectar, compartir y descubrir
+    </div>
     
     <script>
         // Script para manejar la carga y previsualización de imágenes
@@ -114,16 +390,36 @@
             const imageInput = document.getElementById('publicacionImagen');
             const imagePreview = document.getElementById('imagePreview');
             const base64Input = document.getElementById('imagen64Bytes');
+            const previewControls = document.getElementById('previewControls');
+            const removeImageBtn = document.getElementById('removeImage');
+            const errorMessage = document.getElementById('errorMessage');
+            const contentTextarea = document.getElementById('contenido');
+            const charCount = document.getElementById('charCount');
+            
+            // Contador de caracteres
+            contentTextarea.addEventListener('input', function() {
+                const count = this.value.length;
+                charCount.textContent = count;
+            });
             
             // Configurar la carga de imágenes
             imageInput.addEventListener('change', function() {
                 const file = this.files[0];
                 if (file) {
+                    // Validar tamaño de archivo (máximo 5MB)
+                    if (file.size > 5 * 1024 * 1024) {
+                        errorMessage.textContent = 'La imagen debe pesar menos de 5MB.';
+                        errorMessage.style.display = 'block';
+                        return;
+                    }
+                    
                     // Mostrar previsualización
                     const reader = new FileReader();
                     reader.onload = function(e) {
                         imagePreview.src = e.target.result;
                         imagePreview.style.display = 'block';
+                        previewControls.style.display = 'block';
+                        errorMessage.style.display = 'none'; // Ocultar mensaje de error si existe
                         
                         // Guardar la imagen en base64 en el campo oculto
                         // Eliminar el prefijo 'data:image/jpeg;base64,' para obtener solo el string base64
@@ -134,8 +430,18 @@
                 } else {
                     // Si no hay archivo, ocultar la previsualización y limpiar el campo oculto
                     imagePreview.style.display = 'none';
+                    previewControls.style.display = 'none';
                     base64Input.value = '';
                 }
+            });
+            
+            // Evento para eliminar la imagen
+            removeImageBtn.addEventListener('click', function() {
+                imagePreview.src = '#';
+                imagePreview.style.display = 'none';
+                previewControls.style.display = 'none';
+                imageInput.value = ''; // Limpiar el input de archivo
+                base64Input.value = ''; // Limpiar el campo oculto
             });
             
             // Si existe ImageUtils (como en register.html), usarlo en su lugar
@@ -147,9 +453,12 @@
             document.getElementById('publicacionForm').addEventListener('submit', function(e) {
                 const contenido = document.getElementById('contenido').value.trim();
                 if (!contenido) {
+                    errorMessage.textContent = 'Por favor, escribe algo para publicar.';
+                    errorMessage.style.display = 'block';
                     e.preventDefault();
-                    alert('Por favor, escribe algo para publicar.');
                     return false;
+                } else {
+                    errorMessage.style.display = 'none';
                 }
                 
                 // Si no hay imagen seleccionada, establecer un valor vacío

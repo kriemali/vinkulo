@@ -3,19 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ver Publicación</title>
+    <title>Ver Publicación | VÍNKULO</title>
     <style>
-        /* Estilos previos */
         body {
             font-family: Arial, sans-serif;
             max-width: 800px;
             margin: 0 auto;
             padding: 20px;
-            background-color: #f0f2f5;
+            background-color: #f5f5f5;
+            color: #333;
         }
 
         header {
-            background-color: #1877f2;
+            background-color: #808080; /* Cambiado a gris */
             color: white;
             padding: 10px 20px;
             border-radius: 8px;
@@ -66,7 +66,7 @@
         }
 
         .like-button {
-            background-color: #1877f2;
+            background-color: #808080; /* Cambiado a gris */
             color: white;
             border: none;
             padding: 8px 16px;
@@ -80,9 +80,13 @@
             cursor: not-allowed;
         }
 
+        .like-button:hover {
+            background-color: #666666; /* Gris más oscuro al hover */
+        }
+
         .like-count {
             font-weight: bold;
-            color: #65676b;
+            color: #666666; /* Cambiado a gris */
         }
 
         .error-message {
@@ -122,11 +126,11 @@
 
         .comentario-autor {
             font-weight: bold;
-            color: #1877f2;
+            color: #808080; /* Cambiado a gris */
         }
 
         .comentario-fecha {
-            color: #65676b;
+            color: #666666; /* Cambiado a gris */
             font-size: 0.85em;
         }
 
@@ -154,7 +158,7 @@
         }
 
         .comentario-form button {
-            background-color: #1877f2;
+            background-color: #808080; /* Cambiado a gris */
             color: white;
             border: none;
             padding: 8px 16px;
@@ -163,9 +167,13 @@
             cursor: pointer;
         }
 
+        .comentario-form button:hover {
+            background-color: #666666; /* Gris más oscuro al hover */
+        }
+
         .sin-comentarios {
             text-align: center;
-            color: #65676b;
+            color: #666666; /* Cambiado a gris */
             padding: 20px;
             background-color: #f7f7f7;
             border-radius: 8px;
@@ -217,12 +225,12 @@
         }
 
         .edit-button {
-            background-color: #4CAF50;
+            background-color: #808080; /* Cambiado a gris */
             color: white;
         }
 
         .edit-button:hover {
-            background-color: #45a049;
+            background-color: #666666; /* Gris más oscuro al hover */
         }
 
         .delete-button {
@@ -233,6 +241,7 @@
         .delete-button:hover {
             background-color: #d32f2f;
         }
+        
         /* Estilos para el modal de confirmación */
         #deleteConfirmationModal {
             display: none;
@@ -273,7 +282,7 @@
         .modal-close {
             font-size: 1.5rem;
             cursor: pointer;
-            color: #65676b;
+            color: #666666; /* Cambiado a gris */
         }
 
         .modal-body {
@@ -312,174 +321,197 @@
             background-color: #f44336;
             color: white;
         }
+        
+        /* Estilos para el botón de volver */
+        .boton-link {
+            display: inline-block;
+            background-color: #e0e0e0;
+            color: #666;
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background-color 0.2s;
+            margin-bottom: 20px;
+        }
+
+        .boton-link:hover {
+            background-color: #d0d0d0;
+        }
     </style>
 </head>
 <body>
-    <!-- Contenido previo del HTML -->
-<header>
-    <h1>Red Social</h1>
-    <nav>
-        <ul>
-            <li><a th:href="@{/main}">Inicio</a></li>
-            <li><a th:href="@{/publicacion/nueva}">Nueva Publicación</a></li>
-            <li><a th:href="@{/perfil}">Mi Perfil</a></li>
-        </ul>
-    </nav>
-</header>
+    <!-- Barra de navegación actualizada con estilo gris -->
+    <header>
+        <h1>VÍNKULO</h1>
+        <nav>
+            <ul>
+                <li><a th:href="@{/main}">Inicio</a></li>
+                <li><a th:href="@{/publicacion/nueva}">Nueva Publicación</a></li>
+                <li><a th:href="@{/perfil}">Mi Perfil</a></li>
+                <li><a th:href="@{/abrirbuscador}">Buscar</a></li>
+                <li><a th:href="@{/mensajeria}">Mensajería</a></li>
+                <li><a th:href="@{/logout}">Cerrar Sesión</a></li>
+            </ul>
+        </nav>
+    </header>
 
-<div>
-    <!-- Mostrar mensaje de error o éxito si existe -->
-    <div th:if="${error}" class="alerta error" th:text="${error}"></div>
-    <div th:if="${mensaje}" class="alerta exito" th:text="${mensaje}"></div>
+    <div>
+        <!-- Botón para volver al inicio -->
+        <a th:href="@{/main}" class="boton-link">← Volver al inicio</a>
+        
+        <!-- Mostrar mensaje de error o éxito si existe -->
+        <div th:if="${error}" class="alerta error" th:text="${error}"></div>
+        <div th:if="${mensaje}" class="alerta exito" th:text="${mensaje}"></div>
 
-    <!-- Contenido principal de la publicación -->
-    <article th:if="${publicacion != null}">
-        <!-- Botones de acción para el autor o administrador -->
-        <div th:if="${puedeEditar}" class="publication-actions">
-            <button class="action-button edit-button" onclick="openEditModal()">
-                Editar
-            </button>
-            <button class="action-button delete-button" onclick="openDeleteModal()">
-                Eliminar
-            </button>
-        </div>
-
-        <h2>Publicación</h2>
-
-        <!-- Información del autor -->
-        <p>Autor: <span th:text="${autor != null ? autor.getUsername() : 'Desconocido'}"></span></p>
-
-        <!-- Fecha de creación -->
-        <p>Fecha: <span th:text="${#temporals.format(publicacion.getF_creacion(), 'dd/MM/yyyy HH:mm')}"></span></p>
-
-        <!-- Contenido de la publicación -->
-        <div>
-            <h3>Contenido:</h3>
-            <p th:text="${publicacion.getContent()}"></p>
-        </div>
-
-        <!-- Imagen (si existe) -->
-        <div th:if="${publicacion.getImagen() != null}" class="publication-image">
-            <img th:src="@{'/imagen/' + ${publicacion.getImagen()}}" alt="Imagen de la publicación" />
-        </div>
-
-        <!-- Sección de likes con botón interactivo -->
-        <div class="like-section">
-            <button id="likeButton" class="like-button" th:data-publicacion-id="${publicacion.getId()}">
-                Me gusta
-            </button>
-            <span id="likeCount" class="like-count"
-                  th:text="${publicacion.getLikes() != null ? publicacion.getLikes().length : 0} + ' likes'">
-                    0 likes
-                </span>
-            <span id="likeError" class="error-message"></span>
-            <span id="likeSuccess" class="success-message"></span>
-        </div>
-    </article>
-
-    <!-- Modal para editar publicación (como estaba antes) -->
-    <div id="editPublicationModal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center;">
-        <div style="background-color: white; width: 500px; max-width: 90%; border-radius: 8px; padding: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e4e6eb; padding-bottom: 15px; margin-bottom: 15px;">
-                <h3 style="margin: 0;">Editar Publicación</h3>
-                <span style="font-size: 1.5rem; cursor: pointer; color: #65676b;" onclick="closeEditModal()">&times;</span>
+        <!-- Contenido principal de la publicación -->
+        <article th:if="${publicacion != null}">
+            <!-- Botones de acción para el autor o administrador -->
+            <div th:if="${puedeEditar}" class="publication-actions">
+                <button class="action-button edit-button" onclick="openEditModal()">
+                    Editar
+                </button>
+                <button class="action-button delete-button" onclick="openDeleteModal()">
+                    Eliminar
+                </button>
             </div>
-            <div style="max-height: 500px; overflow-y: auto;">
-                <form th:action="@{/publicacion/actualizar}" method="post">
+
+            <h2>Publicación</h2>
+
+            <!-- Información del autor -->
+            <p>Autor: <span th:text="${autor != null ? autor.getUsername() : 'Desconocido'}"></span></p>
+
+            <!-- Fecha de creación -->
+            <p>Fecha: <span th:text="${#temporals.format(publicacion.getF_creacion(), 'dd/MM/yyyy HH:mm')}"></span></p>
+
+            <!-- Contenido de la publicación -->
+            <div>
+                <h3>Contenido:</h3>
+                <p th:text="${publicacion.getContent()}"></p>
+            </div>
+
+            <!-- Imagen (si existe) -->
+            <div th:if="${publicacion.getImagen() != null}" class="publication-image">
+                <img th:src="@{'/imagen/' + ${publicacion.getImagen()}}" alt="Imagen de la publicación" />
+            </div>
+
+            <!-- Sección de likes con botón interactivo -->
+            <div class="like-section">
+                <button id="likeButton" class="like-button" th:data-publicacion-id="${publicacion.getId()}">
+                    Me gusta
+                </button>
+                <span id="likeCount" class="like-count"
+                      th:text="${publicacion.getLikes() != null ? publicacion.getLikes().length : 0} + ' likes'">
+                        0 likes
+                    </span>
+                <span id="likeError" class="error-message"></span>
+                <span id="likeSuccess" class="success-message"></span>
+            </div>
+        </article>
+
+        <!-- Modal para editar publicación (exactamente igual) -->
+        <div id="editPublicationModal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center;">
+            <div style="background-color: white; width: 500px; max-width: 90%; border-radius: 8px; padding: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e4e6eb; padding-bottom: 15px; margin-bottom: 15px;">
+                    <h3 style="margin: 0;">Editar Publicación</h3>
+                    <span style="font-size: 1.5rem; cursor: pointer; color: #65676b;" onclick="closeEditModal()">&times;</span>
+                </div>
+                <div style="max-height: 500px; overflow-y: auto;">
+                    <form th:action="@{/publicacion/actualizar}" method="post">
+                        <input type="hidden" name="idPublicacion" th:value="${publicacion.getId()}" />
+                        <div style="margin-bottom: 15px;">
+                            <label for="nuevoContenido" style="display: block; margin-bottom: 5px; font-weight: bold;">Contenido:</label>
+                            <textarea id="nuevoContenido" name="nuevoContenido" rows="6"
+                                      style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;"
+                                      th:text="${publicacion.getContent()}" required></textarea>
+                        </div>
+                        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 15px;">
+                            <button type="button" style="display: inline-block; padding: 8px 16px; border-radius: 6px; font-weight: bold; text-decoration: none; cursor: pointer; text-align: center; border: none; background-color: #e4e6eb; color: #050505;" onclick="closeEditModal()">Cancelar</button>
+                            <button type="submit" style="display: inline-block; padding: 8px 16px; border-radius: 6px; font-weight: bold; text-decoration: none; cursor: pointer; text-align: center; border: none; background-color: #808080; color: white;">Guardar cambios</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal para confirmar eliminación -->
+        <div id="deleteConfirmationModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">Confirmar eliminación</h3>
+                    <span class="modal-close" onclick="closeDeleteModal()">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <p>¿Estás seguro de que deseas eliminar esta publicación?</p>
+                    <p><strong>Esta acción no se puede deshacer.</strong></p>
+                    <p>Se eliminarán también todos los comentarios asociados a esta publicación.</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-cancel" onclick="closeDeleteModal()">Cancelar</button>
+                    <a th:href="@{/publicacion/eliminar(idPublicacion=${publicacion.getId()})}" class="btn-delete">Eliminar</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección de comentarios -->
+        <div class="comentarios-section">
+            <h3>Comentarios (<span th:text="${comentarios != null ? comentarios.size() : 0}"></span>)</h3>
+
+            <!-- Formulario para agregar un nuevo comentario -->
+            <div class="comentario-form">
+                <h4>Deja un comentario</h4>
+                <form th:action="@{/publicacion/comentar}" method="post">
                     <input type="hidden" name="idPublicacion" th:value="${publicacion.getId()}" />
-                    <div style="margin-bottom: 15px;">
-                        <label for="nuevoContenido" style="display: block; margin-bottom: 5px; font-weight: bold;">Contenido:</label>
-                        <textarea id="nuevoContenido" name="nuevoContenido" rows="6"
-                                  style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;"
-                                  th:text="${publicacion.getContent()}" required></textarea>
+                    <div class="form-group">
+                        <textarea name="contenidoComentario" rows="3"
+                                  placeholder="Escribe tu comentario aquí..."
+                                  required></textarea>
                     </div>
-                    <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 15px;">
-                        <button type="button" style="display: inline-block; padding: 8px 16px; border-radius: 6px; font-weight: bold; text-decoration: none; cursor: pointer; text-align: center; border: none; background-color: #e4e6eb; color: #050505;" onclick="closeEditModal()">Cancelar</button>
-                        <button type="submit" style="display: inline-block; padding: 8px 16px; border-radius: 6px; font-weight: bold; text-decoration: none; cursor: pointer; text-align: center; border: none; background-color: #1877f2; color: white;">Guardar cambios</button>
-                    </div>
+                    <button type="submit">Comentar</button>
                 </form>
             </div>
+
+            <!-- Lista de comentarios existentes -->
+            <div th:if="${comentarios != null && !comentarios.isEmpty()}">
+                <div th:each="comentario : ${comentarios}" class="comentario">
+                    <div class="comentario-header">
+                        <div class="comentario-autor" th:text="${autoresComentarios.containsKey(comentario.getAutor()) ? autoresComentarios.get(comentario.getAutor()).getUsername() : 'Usuario desconocido'}"></div>
+                        <div class="comentario-fecha" th:if="${comentario.getF_creacion() != null}"
+                             th:text="${#temporals.format(comentario.getF_creacion(), 'dd/MM/yyyy HH:mm')}"></div>
+                    </div>
+                    <div class="comentario-contenido" th:text="${comentario.getContenido()}"></div>
+
+                    <!-- Mostrar número de likes si hay -->
+                    <div th:if="${comentario.getLikes() != null && comentario.getLikes().length > 0}"
+                         class="comentario-likes">
+                        <span th:text="${comentario.getLikes().length} + ' me gusta'"></span>
+                    </div>
+
+                    <!-- Mostrar número de respuestas y botón para ver detalles -->
+                    <div class="comentario-acciones" style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center;">
+                        <span th:if="${comentario.getRespuestas() != null}" 
+                              th:text="${comentario.getRespuestas().length} + ' respuestas'"
+                              style="color: #666666; font-size: 0.9em;">
+                            0 respuestas
+                        </span>
+                        <a th:href="@{/comentario(id=${comentario.getId()})}" 
+                           style="background-color: #e4e6eb; color: #050505; padding: 5px 10px; border-radius: 4px; text-decoration: none; font-size: 0.9em;">
+                            Ver comentario y responder
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mensaje si no hay comentarios -->
+            <div th:if="${comentarios == null || comentarios.isEmpty()}" class="sin-comentarios">
+                <p>No hay comentarios en esta publicación. ¡Sé el primero en comentar!</p>
+            </div>
         </div>
     </div>
 
-    <!-- Modal para confirmar eliminación -->
-    <div id="deleteConfirmationModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 class="modal-title">Confirmar eliminación</h3>
-                <span class="modal-close" onclick="closeDeleteModal()">&times;</span>
-            </div>
-            <div class="modal-body">
-                <p>¿Estás seguro de que deseas eliminar esta publicación?</p>
-                <p><strong>Esta acción no se puede deshacer.</strong></p>
-                <p>Se eliminarán también todos los comentarios asociados a esta publicación.</p>
-            </div>
-            <div class="modal-footer">
-                <button class="btn-cancel" onclick="closeDeleteModal()">Cancelar</button>
-                <a th:href="@{/publicacion/eliminar(idPublicacion=${publicacion.getId()})}" class="btn-delete">Eliminar</a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Sección de comentarios -->
-    <div class="comentarios-section">
-        <h3>Comentarios (<span th:text="${comentarios != null ? comentarios.size() : 0}"></span>)</h3>
-
-        <!-- Formulario para agregar un nuevo comentario -->
-        <div class="comentario-form">
-            <h4>Deja un comentario</h4>
-            <form th:action="@{/publicacion/comentar}" method="post">
-                <input type="hidden" name="idPublicacion" th:value="${publicacion.getId()}" />
-                <div class="form-group">
-                    <textarea name="contenidoComentario" rows="3"
-                              placeholder="Escribe tu comentario aquí..."
-                              required></textarea>
-                </div>
-                <button type="submit">Comentar</button>
-            </form>
-        </div>
-
-        <!-- Lista de comentarios existentes -->
-        <div th:if="${comentarios != null && !comentarios.isEmpty()}">
-            <div th:each="comentario : ${comentarios}" class="comentario">
-                <div class="comentario-header">
-                    <div class="comentario-autor" th:text="${autoresComentarios.containsKey(comentario.getAutor()) ? autoresComentarios.get(comentario.getAutor()).getUsername() : 'Usuario desconocido'}"></div>
-                    <div class="comentario-fecha" th:if="${comentario.getF_creacion() != null}"
-                         th:text="${#temporals.format(comentario.getF_creacion(), 'dd/MM/yyyy HH:mm')}"></div>
-                </div>
-                <div class="comentario-contenido" th:text="${comentario.getContenido()}"></div>
-
-                <!-- Mostrar número de likes si hay -->
-                <div th:if="${comentario.getLikes() != null && comentario.getLikes().length > 0}"
-                     class="comentario-likes">
-                    <span th:text="${comentario.getLikes().length} + ' me gusta'"></span>
-                </div>
-
-                <!-- Mostrar número de respuestas y botón para ver detalles -->
-                <div class="comentario-acciones" style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center;">
-                    <span th:if="${comentario.getRespuestas() != null}" 
-                          th:text="${comentario.getRespuestas().length} + ' respuestas'"
-                          style="color: #65676b; font-size: 0.9em;">
-                        0 respuestas
-                    </span>
-                    <a th:href="@{/comentario(id=${comentario.getId()})}" 
-                       style="background-color: #e4e6eb; color: #050505; padding: 5px 10px; border-radius: 4px; text-decoration: none; font-size: 0.9em;">
-                        Ver comentario y responder
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Mensaje si no hay comentarios -->
-        <div th:if="${comentarios == null || comentarios.isEmpty()}" class="sin-comentarios">
-            <p>No hay comentarios en esta publicación. ¡Sé el primero en comentar!</p>
-        </div>
-    </div>
-</div>
-
-<!-- Añadir script para controlar el modal -->
-<script>
-    // Funciones para el modal de edición
+    <!-- Script para controlar el modal (mantiene exactamente la misma funcionalidad) -->
+    <script>
+        // Funciones para el modal de edición
         function openEditModal() {
             document.getElementById('editPublicationModal').style.display = 'flex';
         }
@@ -510,95 +542,79 @@
                 deleteModal.style.display = 'none';
             }
         }
-    // Funciones para controlar el modal de edición
-    function openEditModal() {
-        document.getElementById('editPublicationModal').style.display = 'flex';
-    }
-    
-    function closeEditModal() {
-        document.getElementById('editPublicationModal').style.display = 'none';
-    }
-    
-    // Cerrar modal al hacer clic fuera
-    window.onclick = function(event) {
-        var modal = document.getElementById('editPublicationModal');
-        if (event.target === modal) {
-            modal.style.display = 'none';
-        }
-    }
-    
-    // JavaScript para manejar la funcionalidad de "Me gusta"
-    document.addEventListener('DOMContentLoaded', function() {
-        const likeButton = document.getElementById('likeButton');
-        const likeCount = document.getElementById('likeCount');
-        const likeError = document.getElementById('likeError');
-        const likeSuccess = document.getElementById('likeSuccess');
+        
+        // JavaScript para manejar la funcionalidad de "Me gusta"
+        document.addEventListener('DOMContentLoaded', function() {
+            const likeButton = document.getElementById('likeButton');
+            const likeCount = document.getElementById('likeCount');
+            const likeError = document.getElementById('likeError');
+            const likeSuccess = document.getElementById('likeSuccess');
 
-        if (likeButton) {
-            likeButton.addEventListener('click', function() {
-                // Obtener el ID de la publicación del botón
-                const idPublicacion = likeButton.getAttribute('data-publicacion-id');
+            if (likeButton) {
+                likeButton.addEventListener('click', function() {
+                    // Obtener el ID de la publicación del botón
+                    const idPublicacion = likeButton.getAttribute('data-publicacion-id');
 
-                // Desactivar el botón mientras se procesa la solicitud
-                likeButton.disabled = true;
+                    // Desactivar el botón mientras se procesa la solicitud
+                    likeButton.disabled = true;
 
-                // Realizar la petición AJAX para dar like
-                fetch(`/publicacionlike?idpublicacion=${idPublicacion}&idusuario=[[${session.UsuarioActual.id}]]`)
-                    .then(response => {
-                        if (!response.ok) {
-                            throw new Error('Error en la respuesta del servidor');
-                        }
-                        return response.json();
-                    })
-                    .then(data => {
-                        // Ocultar cualquier mensaje previo
-                        likeError.style.display = 'none';
-                        likeSuccess.style.display = 'none';
+                    // Realizar la petición AJAX para dar like
+                    fetch(`/publicacionlike?idpublicacion=${idPublicacion}&idusuario=[[${session.UsuarioActual.id}]]`)
+                        .then(response => {
+                            if (!response.ok) {
+                                throw new Error('Error en la respuesta del servidor');
+                            }
+                            return response.json();
+                        })
+                        .then(data => {
+                            // Ocultar cualquier mensaje previo
+                            likeError.style.display = 'none';
+                            likeSuccess.style.display = 'none';
 
-                        if (data.success) {
-                            // Actualizar el contador de likes
-                            likeCount.textContent = `${data.totalLikes} likes`;
+                            if (data.success) {
+                                // Actualizar el contador de likes
+                                likeCount.textContent = `${data.totalLikes} likes`;
 
-                            // Mostrar mensaje de éxito
-                            likeSuccess.textContent = data.message;
-                            likeSuccess.style.display = 'inline';
+                                // Mostrar mensaje de éxito
+                                likeSuccess.textContent = data.message;
+                                likeSuccess.style.display = 'inline';
 
-                            // Ocultar el mensaje después de 3 segundos
-                            setTimeout(() => {
-                                likeSuccess.style.display = 'none';
-                            }, 3000);
-                        } else {
+                                // Ocultar el mensaje después de 3 segundos
+                                setTimeout(() => {
+                                    likeSuccess.style.display = 'none';
+                                }, 3000);
+                            } else {
+                                // Mostrar mensaje de error
+                                likeError.textContent = data.message;
+                                likeError.style.display = 'inline';
+
+                                // Ocultar el mensaje después de 3 segundos
+                                setTimeout(() => {
+                                    likeError.style.display = 'none';
+                                }, 3000);
+                            }
+
+                            // Reactivar el botón
+                            likeButton.disabled = false;
+                        })
+                        .catch(error => {
+                            console.error('Error:', error);
+
                             // Mostrar mensaje de error
-                            likeError.textContent = data.message;
+                            likeError.textContent = 'Error al procesar la solicitud';
                             likeError.style.display = 'inline';
+
+                            // Reactivar el botón
+                            likeButton.disabled = false;
 
                             // Ocultar el mensaje después de 3 segundos
                             setTimeout(() => {
                                 likeError.style.display = 'none';
                             }, 3000);
-                        }
-
-                        // Reactivar el botón
-                        likeButton.disabled = false;
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-
-                        // Mostrar mensaje de error
-                        likeError.textContent = 'Error al procesar la solicitud';
-                        likeError.style.display = 'inline';
-
-                        // Reactivar el botón
-                        likeButton.disabled = false;
-
-                        // Ocultar el mensaje después de 3 segundos
-                        setTimeout(() => {
-                            likeError.style.display = 'none';
-                        }, 3000);
-                    });
-            });
-        }
-    });
-</script>
+                        });
+                });
+            }
+        });
+    </script>
 </body>
 </html>

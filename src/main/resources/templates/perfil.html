@@ -10,15 +10,15 @@
             max-width: 1000px;
             margin: 0 auto;
             padding: 20px;
-            background-color: #f0f2f5;
-            color: #1c1e21;
+            background-color: #f5f5f5;
+            color: #333;
         }
 
         .navbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background-color: #1877f2;
+            background-color: #808080;
             color: white;
             padding: 10px 20px;
             border-radius: 8px;
@@ -44,7 +44,7 @@
         }
 
         .nav-links a:hover {
-            opacity: 0.8;
+            text-decoration: underline;
         }
 
         .profile-container {
@@ -68,7 +68,7 @@
             background-color: #e9ebee;
             border-radius: 8px 8px 0 0;
             margin: -30px -30px 0 -30px;
-            background-image: linear-gradient(to right, #1877f2, #4267B2);
+            background-image: linear-gradient(to right, #808080, #a0a0a0);
             position: relative;
         }
 
@@ -96,7 +96,7 @@
             position: absolute;
             bottom: 10px;
             right: 10px;
-            background-color: #e4e6eb;
+            background-color: #e0e0e0;
             border-radius: 50%;
             width: 36px;
             height: 36px;
@@ -108,7 +108,7 @@
         }
 
         .change-picture:hover {
-            background-color: #d8dadf;
+            background-color: #d0d0d0;
         }
 
         .profile-info {
@@ -121,17 +121,18 @@
             font-size: 1.8rem;
             font-weight: bold;
             margin-bottom: 5px;
+            color: #555;
         }
 
         .profile-username {
-            color: #65676b;
+            color: #777;
             margin-bottom: 15px;
         }
 
         .profile-tabs {
             display: flex;
             gap: 20px;
-            border-top: 1px solid #e4e6eb;
+            border-top: 1px solid #e0e0e0;
             margin-top: 20px;
             padding-top: 15px;
         }
@@ -142,12 +143,12 @@
             cursor: pointer;
             border-radius: 4px;
             text-decoration: none;
-            color: #65676b;
+            color: #777;
         }
 
         .profile-tab:hover, .profile-tab.active {
-            background-color: #e4e6eb;
-            color: #1877f2;
+            background-color: #e0e0e0;
+            color: #666;
         }
 
         .profile-content {
@@ -175,7 +176,8 @@
             margin-top: 0;
             font-size: 1.1rem;
             padding-bottom: 10px;
-            border-bottom: 1px solid #e4e6eb;
+            border-bottom: 1px solid #e0e0e0;
+            color: #555;
         }
 
         .btn {
@@ -191,30 +193,30 @@
         }
 
         .btn-primary {
-            background-color: #1877f2;
+            background-color: #808080;
             color: white;
         }
 
         .btn-primary:hover {
-            background-color: #166fe5;
+            background-color: #666;
         }
 
         .btn-secondary {
-            background-color: #e4e6eb;
-            color: #050505;
+            background-color: #e0e0e0;
+            color: #555;
         }
 
         .btn-secondary:hover {
-            background-color: #d8dadf;
+            background-color: #d0d0d0;
         }
 
         .btn-danger {
-            background-color: #f5365c;
+            background-color: #d9534f;
             color: white;
         }
 
         .btn-danger:hover {
-            background-color: #ea0038;
+            background-color: #c9302c;
         }
 
         .actions {
@@ -235,13 +237,15 @@
         }
 
         .message.success {
-            background-color: #e3f2fd;
-            color: #0d47a1;
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
         }
 
         .message.error {
-            background-color: #ffebee;
-            color: #c62828;
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
         }
 
         .followers-list, .following-list {
@@ -252,7 +256,7 @@
             display: flex;
             align-items: center;
             padding: 10px 0;
-            border-bottom: 1px solid #e4e6eb;
+            border-bottom: 1px solid #e0e0e0;
         }
 
         .user-item:last-child {
@@ -273,12 +277,21 @@
 
         .user-item-name {
             font-weight: bold;
-            color: #1877f2;
+            color: #666;
+        }
+        
+        .user-item-name a {
+            color: #666;
+            text-decoration: none;
+        }
+        
+        .user-item-name a:hover {
+            text-decoration: underline;
         }
 
         .user-item-username {
             font-size: 0.85em;
-            color: #65676b;
+            color: #888;
         }
 
         .publications-list {
@@ -292,6 +305,13 @@
             border-radius: 8px;
             box-shadow: 0 1px 2px rgba(0,0,0,0.1);
             padding: 15px;
+            border-left: 3px solid #a0a0a0;
+            transition: box-shadow 0.3s ease, transform 0.2s ease;
+        }
+
+        .publication-card:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transform: translateY(-2px);
         }
 
         .publication-header {
@@ -301,12 +321,13 @@
         }
 
         .publication-time {
-            color: #65676b;
+            color: #888;
             font-size: 0.85em;
         }
 
         .publication-content {
             margin-bottom: 15px;
+            line-height: 1.4;
         }
 
         .publication-image img {
@@ -318,9 +339,10 @@
         .publication-footer {
             display: flex;
             justify-content: space-between;
+            align-items: center;
             padding-top: 10px;
-            border-top: 1px solid #e4e6eb;
-            color: #65676b;
+            border-top: 1px solid #e0e0e0;
+            color: #888;
             font-size: 0.9em;
         }
 
@@ -350,19 +372,20 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid #e4e6eb;
+            border-bottom: 1px solid #e0e0e0;
             padding-bottom: 15px;
             margin-bottom: 15px;
         }
 
         .modal-header h3 {
             margin: 0;
+            color: #555;
         }
 
         .modal-close {
             font-size: 1.5rem;
             cursor: pointer;
-            color: #65676b;
+            color: #888;
         }
 
         .modal-body {
@@ -372,7 +395,7 @@
 
         .tabs {
             display: flex;
-            border-bottom: 1px solid #e4e6eb;
+            border-bottom: 1px solid #e0e0e0;
             margin-bottom: 20px;
         }
 
@@ -383,8 +406,8 @@
         }
 
         .tab.active {
-            color: #1877f2;
-            border-bottom: 3px solid #1877f2;
+            color: #666;
+            border-bottom: 3px solid #808080;
         }
 
         .tab-content {
@@ -407,6 +430,7 @@
             display: block;
             margin-bottom: 5px;
             font-weight: bold;
+            color: #555;
         }
 
         .form-group input, .form-group textarea {
@@ -416,12 +440,51 @@
             border-radius: 4px;
             font-size: 1rem;
         }
+        
+        .danger-zone {
+            background-color: #f8d7da;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+        
+        .danger-zone h4 {
+            color: #721c24;
+            margin-top: 0;
+        }
+        
+        .no-content {
+            text-align: center;
+            color: #888;
+            padding: 20px;
+            background-color: #f7f7f7;
+            border-radius: 8px;
+        }
+        
+        .navegacion {
+            margin-bottom: 20px;
+        }
+        
+        .boton-link {
+            display: inline-block;
+            background-color: #e0e0e0;
+            color: #666;
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+        .boton-link:hover {
+            background-color: #d0d0d0;
+        }
     </style>
 </head>
 <body>
 <!-- Barra de navegación -->
 <div class="navbar">
-    <h1>Red Social</h1>
+    <h1>VÍNKULO</h1>
     <div class="nav-links">
         <a th:href="@{/main}">Inicio</a>
         <a th:href="@{/abrirbuscador}">Buscar</a>
@@ -429,6 +492,11 @@
         <a th:href="@{/crearpublicacion}">Nueva Publicación</a>
         <a th:href="@{/logout}">Cerrar Sesión</a>
     </div>
+</div>
+
+<!-- Navegación de retorno -->
+<div class="navegacion">
+    <a th:href="@{/main}" class="boton-link">← Volver al inicio</a>
 </div>
 
 <!-- Contenedor principal -->
@@ -495,12 +563,14 @@
                                      alt="Imagen de la publicación"/>
                             </div>
                             <div class="publication-footer">
+                                <div>
                                     <span th:text="${publicacion.getLikes() != null ? publicacion.getLikes().length : 0} + ' likes'">
                                         0 likes
                                     </span>
-                                <span th:text="${publicacion.getComentarios() != null ? publicacion.getComentarios().length : 0} + ' comentarios'">
+                                    <span th:text="${publicacion.getComentarios() != null ? publicacion.getComentarios().length : 0} + ' comentarios'">
                                         0 comentarios
                                     </span>
+                                </div>
                                 <a th:href="@{/publicacion(ID=${publicacion.getId()})}" class="btn btn-secondary">Ver
                                     Publicación</a>
                             </div>
@@ -674,11 +744,11 @@
             </form>
 
             <!-- Separador -->
-            <hr style="margin: 30px 0; border: 0; border-top: 1px solid #e4e6eb;">
+            <hr style="margin: 30px 0; border: 0; border-top: 1px solid #e0e0e0;">
 
             <!-- Sección de peligro en el modal de edición de perfil -->
-            <div style="background-color: #ffebee; padding: 15px; border-radius: 8px; margin-top: 30px;">
-                <h4 style="color: #c62828; margin-top: 0;">Zona de peligro</h4>
+            <div class="danger-zone">
+                <h4>Zona de peligro</h4>
                 <p>Si borras tu cuenta, se eliminarán todos tus datos, publicaciones y mensajes. Esta acción no se puede
                     deshacer.</p>
                 <button type="button" class="btn btn-danger" onclick="showDeleteConfirmation()" style="width: 100%;">
@@ -688,8 +758,8 @@
 
             <!-- Confirmación de eliminación (oculta por defecto) -->
             <div id="deleteConfirmation"
-                 style="display: none; background-color: #ffebee; padding: 15px; border-radius: 8px; margin-top: 20px;">
-                <h4 style="color: #c62828; margin-top: 0;">¿Estás seguro?</h4>
+                 style="display: none; background-color: #f8d7da; padding: 15px; border-radius: 8px; margin-top: 20px;">
+                <h4 style="color: #721c24; margin-top: 0;">¿Estás seguro?</h4>
                 <p>Esta acción eliminará permanentemente tu cuenta y todos los datos asociados. No podrás
                     recuperarla.</p>
                 <div style="display: flex; justify-content: space-between; margin-top: 15px;">
@@ -703,7 +773,6 @@
                     </form>
                 </div>
             </div>
-
         </div>
     </div>
 </div>
@@ -756,7 +825,6 @@
   function hideDeleteConfirmation() {
     document.getElementById('deleteConfirmation').style.display = 'none';
   }
-
 </script>
 </body>
 </html>

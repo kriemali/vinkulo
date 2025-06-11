@@ -10,57 +10,57 @@
             max-width: 800px;
             margin: 0 auto;
             padding: 20px;
-            background-color: #f0f2f5;
+            background-color: #f5f5f5;
         }
 
-        header {
-            background-color: #1877f2;
+        .container {
+            width: 100%;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #808080;
             color: white;
             padding: 10px 20px;
             border-radius: 8px;
             margin-bottom: 20px;
         }
 
-        header h1 {
+        .navbar h1 {
             margin: 0;
+            font-size: 1.5rem;
         }
 
-        nav ul {
+        .nav-links {
             display: flex;
-            list-style: none;
-            padding: 0;
-            margin: 10px 0 0 0;
+            gap: 15px;
         }
 
-        nav ul li {
-            margin-right: 15px;
-        }
-
-        nav ul li a {
+        .nav-links a {
             color: white;
             text-decoration: none;
             font-weight: bold;
         }
 
-        .container {
-            background-color: white;
-            border-radius: 8px;
-            padding: 20px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            margin-bottom: 20px;
+        .nav-links a:hover {
+            text-decoration: underline;
         }
 
         .comentario-principal {
-            background-color: #f7f9fb;
+            background-color: white;
             border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
             padding: 20px;
             margin-bottom: 20px;
-            border-left: 4px solid #1877f2;
+            border-left: 4px solid #808080;
         }
 
         .comentario-header {
             display: flex;
             justify-content: space-between;
+            align-items: center;
             margin-bottom: 15px;
             border-bottom: 1px solid #eee;
             padding-bottom: 10px;
@@ -68,44 +68,63 @@
 
         .comentario-autor {
             font-weight: bold;
-            color: #1877f2;
+            color: #666;
+        }
+        
+        .comentario-autor a {
+            color: #666;
+            text-decoration: none;
+        }
+        
+        .comentario-autor a:hover {
+            text-decoration: underline;
         }
 
         .comentario-fecha {
-            color: #65676b;
-            font-size: 0.85em;
+            color: #888;
+            font-size: 0.9em;
         }
 
         .comentario-contenido {
             margin-bottom: 15px;
-            line-height: 1.5;
+            line-height: 1.4;
         }
 
         .respuestas-section {
-            margin-top: 30px;
+            margin-top: 20px;
         }
 
         .respuesta {
-            background-color: #f0f2f5;
+            background-color: #f0f0f0;
             border-radius: 8px;
             padding: 15px;
             margin-bottom: 15px;
-            border-left: 3px solid #5b9bd5;
+            border-left: 3px solid #a0a0a0;
         }
 
         .respuesta-header {
             display: flex;
             justify-content: space-between;
+            align-items: center;
             margin-bottom: 10px;
         }
 
         .respuesta-autor {
             font-weight: bold;
-            color: #1877f2;
+            color: #666;
+        }
+        
+        .respuesta-autor a {
+            color: #666;
+            text-decoration: none;
+        }
+        
+        .respuesta-autor a:hover {
+            text-decoration: underline;
         }
 
         .respuesta-fecha {
-            color: #65676b;
+            color: #888;
             font-size: 0.85em;
         }
 
@@ -116,9 +135,14 @@
         .respuesta-form {
             background-color: white;
             border-radius: 8px;
-            padding: 20px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 20px;
             margin-top: 20px;
+        }
+
+        .respuesta-form h4 {
+            margin-top: 0;
+            color: #666;
         }
 
         .respuesta-form textarea {
@@ -132,22 +156,23 @@
         }
 
         .respuesta-form button {
-            background-color: #1877f2;
+            background-color: #808080;
             color: white;
             border: none;
             padding: 8px 16px;
             border-radius: 4px;
             font-weight: bold;
             cursor: pointer;
+            transition: background-color 0.2s;
         }
 
         .respuesta-form button:hover {
-            background-color: #166fe5;
+            background-color: #666;
         }
 
         .sin-respuestas {
             text-align: center;
-            color: #65676b;
+            color: #888;
             padding: 20px;
             background-color: #f7f7f7;
             border-radius: 8px;
@@ -172,39 +197,58 @@
             border: 1px solid #f5c6cb;
         }
 
+        .navegacion {
+            margin-bottom: 20px;
+        }
+        
         .boton-link {
             display: inline-block;
-            margin-top: 10px;
-            background-color: #eaeaea;
-            color: #333;
-            padding: 5px 10px;
+            background-color: #e0e0e0;
+            color: #666;
+            padding: 8px 16px;
             border-radius: 4px;
             text-decoration: none;
-            font-size: 0.9em;
+            font-weight: bold;
+            transition: background-color 0.2s;
         }
 
         .boton-link:hover {
-            background-color: #d5d5d5;
+            background-color: #d0d0d0;
         }
-
-        .navegacion {
-            margin-bottom: 20px;
+        
+        .opciones-comentario {
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+        
+        .boton-borrar {
+            background-color: #d9534f;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .boton-borrar:hover {
+            background-color: #c9302c;
         }
     </style>
 </head>
 <body>
-    <header>
-        <h1>Red Social</h1>
-        <nav>
-            <ul>
-                <li><a th:href="@{/main}">Inicio</a></li>
-                <li><a th:href="@{/perfil}">Mi Perfil</a></li>
-                <li><a th:href="@{/mensajeria}">Mensajes</a></li>
-                <li><a th:href="@{/abrirbuscador}">Buscador</a></li>
-                <li><a th:href="@{/logout}">Cerrar Sesión</a></li>
-            </ul>
-        </nav>
-    </header>
+    <!-- Barra de navegación -->
+    <div class="navbar">
+        <h1>VÍNKULO</h1>
+        <div class="nav-links">
+            <a th:href="@{/main}">Inicio</a>
+            <a th:href="@{/mensajeria}">Mensajeria</a>
+            <a th:href="@{/perfil}">Mi Perfil</a>
+            <a th:href="@{/logout}">Cerrar Sesión</a>
+        </div>
+    </div>
 
     <div class="container">
         <!-- Mostrar mensaje de error o éxito si existe -->
@@ -236,6 +280,13 @@
             <!-- Número de likes si hay -->
             <div th:if="${comentario.getLikes() != null && comentario.getLikes().length > 0}">
                 <span th:text="${comentario.getLikes().length} + ' me gusta'"></span>
+            </div>
+            <!-- Botón para borrar comentario (solo visible para el autor) -->
+            <div th:if="${session.UsuarioActual != null && session.UsuarioActual.getId() == comentario.getAutor() || session.UsuarioActual.isAdmin()}" class="opciones-comentario">
+                <form th:action="@{/comentario/borrar}" method="post" onsubmit="return confirm('¿Estás seguro de que deseas borrar este comentario? Esta acción también eliminará todas las respuestas.');">
+                    <input type="hidden" name="idComentario" th:value="${comentario.getId()}" />
+                    <button type="submit" class="boton-borrar">Borrar comentario</button>
+                </form>
             </div>
         </div>
 

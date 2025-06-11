@@ -3,18 +3,51 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mensajería</title>
+    <title>Mensajería | VÍNKULO</title>
     <style>
         body {
             font-family: Arial, sans-serif;
             margin: 0;
             padding: 0;
             background-color: #f5f5f5;
+            color: #333;
         }
 
         .container {
             display: flex;
-            height: 100vh;
+            height: calc(100vh - 80px);
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #808080;
+            color: white;
+            padding: 10px 20px;
+            margin-bottom: 15px;
+        }
+
+        .navbar h2 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            transition: opacity 0.2s;
+        }
+
+        .nav-links a:hover {
+            text-decoration: underline;
         }
 
         /* Panel izquierdo - Lista de conversaciones */
@@ -32,31 +65,34 @@
             margin: 0;
             border-bottom: 1px solid #e0e0e0;
             background-color: #f7f7f7;
+            color: #555;
         }
 
         .conversation-item {
             padding: 15px;
             border-bottom: 1px solid #f0f0f0;
             cursor: pointer;
-            transition: background-color 0.2s;
+            transition: all 0.2s ease;
         }
 
         .conversation-item:hover {
             background-color: #f8f8f8;
+            transform: translateX(3px);
         }
 
         .conversation-item.active {
-            background-color: #e9f5fe;
-            border-left: 3px solid #2684ff;
+            background-color: #f0f0f0;
+            border-left: 3px solid #808080;
         }
 
         .conversation-header {
             font-weight: bold;
             margin-bottom: 5px;
+            color: #555;
         }
 
         .conversation-preview {
-            color: #666;
+            color: #777;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -74,11 +110,13 @@
             width: 70%;
             display: flex;
             flex-direction: column;
+            background-color: #fff;
+            border-left: 1px solid #e0e0e0;
         }
 
         .conversation-header {
             padding: 15px;
-            background-color: #ffffff;
+            background-color: #f7f7f7;
             border-bottom: 1px solid #e0e0e0;
             display: flex;
             align-items: center;
@@ -87,6 +125,7 @@
         .conversation-username {
             font-weight: bold;
             margin-left: 10px;
+            color: #555;
         }
 
         .messages-container {
@@ -105,6 +144,7 @@
             border-radius: 15px;
             position: relative;
             word-wrap: break-word;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
         }
 
         .message-received {
@@ -112,13 +152,15 @@
             align-self: flex-start;
             margin-right: auto;
             border-bottom-left-radius: 5px;
+            border-left: 2px solid #a0a0a0;
         }
 
         .message-sent {
-            background-color: #dcf8c6;
+            background-color: #e8e8e8;
             align-self: flex-end;
             margin-left: auto;
             border-bottom-right-radius: 5px;
+            border-right: 2px solid #a0a0a0;
         }
 
         .message-time {
@@ -130,31 +172,38 @@
 
         .message-input-container {
             padding: 15px;
-            background-color: #ffffff;
+            background-color: #f7f7f7;
             border-top: 1px solid #e0e0e0;
             display: flex;
         }
 
         .message-input {
             flex-grow: 1;
-            padding: 10px 15px;
+            padding: 12px 15px;
             border: 1px solid #ddd;
             border-radius: 20px;
             outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .message-input:focus {
+            border-color: #808080;
         }
 
         .send-button {
             margin-left: 10px;
             padding: 10px 20px;
-            background-color: #4caf50;
+            background-color: #808080;
             color: white;
             border: none;
             border-radius: 20px;
             cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s;
         }
 
         .send-button:hover {
-            background-color: #45a049;
+            background-color: #666;
         }
 
         .send-button:disabled {
@@ -168,9 +217,10 @@
             justify-content: center;
             align-items: center;
             height: 100%;
-            background-color: #f5f5f5;
+            background-color: #f9f9f9;
             color: #666;
             width: 70%;
+            text-align: center;
         }
 
         .empty-state {
@@ -180,60 +230,26 @@
             align-items: center;
             padding: 30px;
             text-align: center;
-            color: #666;
+            color: #777;
             flex-grow: 1;
         }
 
         .empty-state-icon {
             font-size: 64px;
             margin-bottom: 20px;
-            color: #ccc;
-        }
-
-        .navbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background-color: #1877f2;
-            color: white;
-            padding: 10px 20px;
-            border-radius: 4px;
-            margin-bottom: 15px;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 15px;
-        }
-
-        .nav-links a {
-            color: white;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        .buscar-usuario {
-            background-color: #f7f7f7;
-            padding: 15px;
-            border-bottom: 1px solid #e0e0e0;
-        }
-
-        .buscar-input {
-            width: 100%;
-            padding: 8px 12px;
-            border: 1px solid #ddd;
-            border-radius: 20px;
-            outline: none;
+            color: #aaa;
         }
 
         .mensaje-enviado-notificacion {
-            background-color: #dcf8c6;
+            background-color: #e8e8e8;
             padding: 10px;
             text-align: center;
             margin: 0 20px 10px;
             border-radius: 5px;
             animation: fadeOut 3s forwards;
             animation-delay: 2s;
+            color: #555;
+            border-left: 3px solid #a0a0a0;
         }
 
         @keyframes fadeOut {
@@ -251,28 +267,94 @@
             display: none;
             margin-left: 5px;
         }
+        
+        .boton-link {
+            display: inline-block;
+            background-color: #e0e0e0;
+            color: #666;
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background-color 0.2s;
+            margin: 0 0 15px 20px;
+        }
+
+        .boton-link:hover {
+            background-color: #d0d0d0;
+        }
+        
+        .no-conversation-image {
+            font-size: 80px;
+            margin-bottom: 20px;
+            color: #aaa;
+        }
+        
+        .no-conversation-title {
+            color: #555;
+            margin-bottom: 15px;
+        }
+        
+        .no-conversation-text {
+            color: #777;
+            max-width: 400px;
+            line-height: 1.5;
+        }
+        
+        .conversations-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            border-bottom: 1px solid #e0e0e0;
+            background-color: #f7f7f7;
+        }
+        
+        .conversations-title {
+            font-weight: bold;
+            color: #555;
+            margin: 0;
+        }
+        
+        .new-conversation-btn {
+            padding: 6px 12px;
+            background-color: #808080;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: background-color 0.2s;
+        }
+        
+        .new-conversation-btn:hover {
+            background-color: #666;
+        }
     </style>
 </head>
 <body>
 <!-- Barra de navegación -->
 <div class="navbar">
-    <h2 style="margin: 0;">Red Social</h2>
+    <h2>VÍNKULO</h2>
     <div class="nav-links">
         <a th:href="@{/main}">Inicio</a>
+        <a th:href="@{/abrirbuscador}">Buscar</a>
         <a th:href="@{/perfil}">Mi Perfil</a>
-        <a th:href="@{/mensajeria}" style="text-decoration: underline;">Mensajes</a>
+        <a th:href="@{/crearpublicacion}">Nueva Publicación</a>
         <a th:href="@{/logout}">Cerrar Sesión</a>
     </div>
 </div>
 
+<!-- Navegación de retorno -->
+<a th:href="@{/main}" class="boton-link">← Volver al inicio</a>
+
 <div class="container">
     <!-- Panel izquierdo - Lista de conversaciones -->
     <div class="conversations-list">
-        <h2 class="conversations-header">Mensajes</h2>
-
-        <!-- Sección de búsqueda de usuarios -->
-        <div class="buscar-usuario">
-            <input type="text" placeholder="Buscar usuario..." class="buscar-input">
+        <div class="conversations-actions">
+            <h3 class="conversations-title">Mis conversaciones</h3>
+            <a th:href="@{/abrirbuscador}" class="new-conversation-btn">Nuevo mensaje</a>
         </div>
 
         <!-- Listar todas las conversaciones del usuario -->
@@ -311,7 +393,8 @@
             <div class="empty-state-icon">📭</div>
             <h3>No tienes mensajes</h3>
             <p>Cuando envíes o recibas mensajes, aparecerán aquí.</p>
-            <p>Puedes usar la búsqueda para encontrar usuarios y comenzar una conversación.</p>
+            <p>Puedes iniciar una nueva conversación desde la búsqueda de usuarios.</p>
+            <a th:href="@{/abrirbuscador}" class="boton-link" style="margin: 20px 0 0 0;">Buscar usuarios</a>
         </div>
     </div>
 
@@ -331,6 +414,8 @@
 
             <!-- Mostrar cada mensaje de la conversación en orden cronológico -->
             <div th:each="mensaje : ${mensajes}"
+                 th:if="${(mensaje.getEmisor() == usuarioActual.getId() && mensaje.getReceptor() == destinatario.getId()) || 
+                         (mensaje.getEmisor() == destinatario.getId() && mensaje.getReceptor() == usuarioActual.getId())}"
                  th:class="'message ' + ${mensaje.getEmisor() == usuarioActual.getId() ? 'message-sent' : 'message-received'}">
                 <div th:text="${mensaje.getContenido()}"></div>
                 <div class="message-time" th:text="${#temporals.format(mensaje.getF_enviado(), 'dd/MM/yyyy HH:mm')}"></div>
@@ -352,10 +437,10 @@
 
     <!-- Panel derecho - Vista previa sin conversación seleccionada -->
     <div th:if="${destinatario == null}" class="no-conversation-selected">
-        <div style="font-size: 48px; margin-bottom: 20px;">📬</div>
-        <h2>Mensajería</h2>
-        <p>Selecciona una conversación de la lista para ver los mensajes</p>
-        <p>o busca un usuario para iniciar una nueva conversación.</p>
+        <div class="no-conversation-image">💬</div>
+        <h2 class="no-conversation-title">Mensajería VÍNKULO</h2>
+        <p class="no-conversation-text">Selecciona una conversación de la lista para ver los mensajes o inicia una nueva conversación.</p>
+        <a th:href="@{/abrirbuscador}" class="boton-link" style="margin: 20px 0 0 0;">Buscar usuarios</a>
     </div>
 </div>
 

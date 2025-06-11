@@ -36,7 +36,8 @@ public class PerfilCtrl {
 
     @RequestMapping("/perfil")
     public String index(HttpSession session, Model model){
-        Usuario usuario = (Usuario) session.getAttribute("UsuarioActual");
+        Usuario usuarioarecuperar = (Usuario) session.getAttribute("UsuarioActual");
+        Usuario usuario = ususrv.RecuperarUsuarioPorId(usuarioarecuperar.getId());
         model.addAttribute("usuario", usuario);
         // Recuperar las publicaciones del usuario utilizando RecuperarPorAutor
         List<Publicacion> publicacionesUsuario = publisrv.RecuperarPorAutor(usuario.getId());

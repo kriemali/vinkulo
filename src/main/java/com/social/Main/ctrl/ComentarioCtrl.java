@@ -167,4 +167,58 @@ public class ComentarioCtrl {
         
         return respuestas;
     }
+    
+    /**
+     * Procesa la solicitud para borrar un comentario
+     */
+    @PostMapping("/comentario/borrar")
+    public String borrarComentario(@RequestParam Integer idComentario,
+                                  HttpSession session,
+                                  RedirectAttributes redirectAttributes) {
+        try {
+            // Verificar que el usuario esté autenticado
+            Usuario usuarioActual = (Usuario) session.getAttribute("UsuarioActual");
+            if (usuarioActual == null) {
+                redirectAttributes.addFlashAttribute("error", "Debes iniciar sesión para realizar esta acción");
+                return "redirect:/main";
+            }
+            
+            // Verificar que el comentario existe
+            Comentario comentario = ComentarioDAO.getbyId(idComentario);
+            if (comentario == null) {
+                redirectAttributes.addFlashAttribute("error", "El comentario que intentas borrar no existe");
+                return "redirect:/main";
+            }
+            
+            // Verificar que el usuario actual es el autor del comentario
+            if (usuarioActual.getId() != comentario.getAutor() && !usuarioActual.isAdmin()) {
+                redirectAttributes.addFlashAttribute("error", "Solo el autor puede borrar este comentario");
+                return "redirect:/comentario?id=" + idComentario;
+            }
+            
+            // Guardar el ID de la publicación antes de borrar para redireccionar después
+            int idPublicacion = comentario.getPublicacion();
+            
+            // Llamar al servicio para borrar el comentario y todas sus respuestas
+            boolean comentarioBorrado = ComentarioSrv.borrarComentario(idComentario);
+            
+            if (comentarioBorrado) {
+                logger.info("Comentario ID: {} borrado exitosamente por el usuario ID: {}", 
+                        idComentario, usuarioActual.getId());
+                redirectAttributes.addFlashAttribute("mensaje", "Comentario borrado con éxito");
+            } else {
+                logger.error("Error al borrar el comentario ID: {}", idComentario);
+                redirectAttributes.addFlashAttribute("error", "No se pudo borrar el comentario");
+                return "redirect:/comentario?id=" + idComentario;
+            }
+            
+            // Redireccionar a la publicación después de borrar el comentario
+            return "redirect:/publicacion?ID=" + idPublicacion;
+            
+        } catch (Exception e) {
+            logger.error("Error al procesar la solicitud de borrado: {}", e.getMessage(), e);
+            redirectAttributes.addFlashAttribute("error", "Error al procesar la solicitud: " + e.getMessage());
+            return "redirect:/main";
+        }
+    }
 }

@@ -18,6 +18,7 @@ public class ComentarioSrv {
      * @param id
      * @return borrado(t/f)
      * Borra todas las respuestas de un comentario y posteriormente borra el comentario en cuestión
+     * También elimina la referencia al comentario en la publicación asociada
      */
     public static boolean borrarComentario(int id){
         boolean borrado = false;
@@ -26,6 +27,38 @@ public class ComentarioSrv {
             borrado = true;
             return borrado;
         }
+        
+        // Obtener la publicación asociada al comentario
+        Publicacion publicacion = PublicacionDAO.getbyId(comentario.getPublicacion());
+        if (publicacion != null && publicacion.getComentarios() != null) {
+            // Crear una nueva lista de comentarios sin el comentario que vamos a borrar
+            Long idComentarioLong = Long.valueOf(id);
+            Long[] comentariosActuales = publicacion.getComentarios();
+            List<Long> nuevosComentariosList = new ArrayList<>();
+            
+            // Filtrar los comentarios para excluir el que vamos a borrar
+            for (Long idComentario : comentariosActuales) {
+                if (!idComentario.equals(idComentarioLong)) {
+                    nuevosComentariosList.add(idComentario);
+                }
+            }
+            
+            // Convertir la lista filtrada a un array
+            Long[] nuevosComentarios = nuevosComentariosList.toArray(new Long[0]);
+            
+            // Actualizar la publicación con la nueva lista de comentarios
+            Map<String, Object> camposActualizar = new HashMap<>();
+            camposActualizar.put("comments", nuevosComentarios);
+            
+            // Actualizar la publicación en la base de datos
+            boolean publicacionActualizada = PublicacionDAO.updatebyId(publicacion.getId(), camposActualizar);
+            
+            if (!publicacionActualizada) {
+                // Si hay un error al actualizar la publicación, registrar error pero continuar con el borrado
+                System.err.println("Error al actualizar la lista de comentarios en la publicación ID: " + publicacion.getId());
+            }
+        }
+        
         //Borrar todas las respuestas asignadas a este comentario
         Long[] respuestas = comentario.getRespuestas();
         if (respuestas != null){

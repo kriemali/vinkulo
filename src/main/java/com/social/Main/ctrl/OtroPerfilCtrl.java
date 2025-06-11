@@ -141,6 +141,8 @@ public class OtroPerfilCtrl {
                 // Seguir al usuario
                 ususrv.SeguirPersona(idUsuarioActual, idASeguir);
                 redirectAttributes.addFlashAttribute("mensaje", "Ahora sigues a este usuario");
+                Usuario usuarioActualizado = ususrv.RecuperarUsuarioPorId(usuarioActual.getId());
+                session.setAttribute("UsuarioActual",usuarioActualizado);
             }
 
             return "redirect:/otroperfil?id=" + idASeguir;

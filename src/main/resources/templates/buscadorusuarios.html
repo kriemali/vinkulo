@@ -10,90 +10,220 @@
             max-width: 800px;
             margin: 0 auto;
             padding: 20px;
+            background-color: #f5f5f5;
         }
+        
+        .container {
+            width: 100%;
+        }
+        
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #808080;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .navbar h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+        
         .search-container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 20px;
             margin-bottom: 30px;
         }
+        
+        .search-title {
+            color: #666;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        
         .search-form {
             display: flex;
             gap: 10px;
         }
+        
         .search-input {
             flex-grow: 1;
-            padding: 8px;
-            border: 1px solid #ccc;
+            padding: 10px;
+            border: 1px solid #ddd;
             border-radius: 4px;
+            font-size: 1em;
         }
+        
         .search-button {
-            padding: 8px 16px;
-            background-color: #4285f4;
+            padding: 10px 20px;
+            background-color: #808080;
             color: white;
             border: none;
             border-radius: 4px;
+            font-weight: bold;
             cursor: pointer;
+            transition: background-color 0.2s;
         }
+        
+        .search-button:hover {
+            background-color: #666;
+        }
+        
         .results-container {
-            border-top: 1px solid #eee;
-            padding-top: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 20px;
         }
+        
+        .results-header {
+            color: #666;
+            margin-top: 0;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
         .user-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 10px;
-            margin-bottom: 8px;
-            background-color: #f9f9f9;
-            border-radius: 4px;
+            padding: 15px;
+            margin-bottom: 10px;
+            background-color: #f0f0f0;
+            border-radius: 8px;
+            border-left: 3px solid #a0a0a0;
+            transition: transform 0.2s;
         }
+        
+        .user-item:hover {
+            transform: translateX(5px);
+        }
+        
         .user-info {
             flex-grow: 1;
+            color: #666;
         }
+        
+        .user-info strong {
+            font-size: 1.1em;
+        }
+        
         .view-profile-btn {
-            padding: 6px 12px;
-            background-color: #34a853;
+            padding: 8px 16px;
+            background-color: #808080;
             color: white;
             border: none;
             border-radius: 4px;
+            font-weight: bold;
             cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.2s;
+            display: inline-block;
         }
+        
+        .view-profile-btn:hover {
+            background-color: #666;
+        }
+        
         .no-results {
-            color: #666;
+            text-align: center;
+            color: #888;
+            padding: 20px;
+            background-color: #f7f7f7;
+            border-radius: 8px;
             font-style: italic;
-            padding: 20px 0;
+        }
+        
+        .navegacion {
+            margin-bottom: 20px;
+        }
+        
+        .boton-link {
+            display: inline-block;
+            background-color: #e0e0e0;
+            color: #666;
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+        .boton-link:hover {
+            background-color: #d0d0d0;
         }
     </style>
 </head>
 <body>
-    <h1>Buscador de Usuarios</h1>
-    
-    <div class="search-container">
-        <form class="search-form" th:action="@{/buscador}" method="get">
-            <input 
-                type="text" 
-                name="cadena" 
-                class="search-input" 
-                placeholder="Buscar por nombre o usuario..." 
-                th:value="${param.cadena}"
-                required>
-            <button type="submit" class="search-button">Buscar</button>
-        </form>
+    <!-- Barra de navegación -->
+    <div class="navbar">
+        <h1>VÍNKULO</h1>
+        <div class="nav-links">
+            <a th:href="@{/main}">Inicio</a>
+            <a th:href="@{/mensajeria}">Mensajeria</a>
+            <a th:href="@{/perfil}">Mi Perfil</a>
+            <a th:href="@{/logout}">Cerrar Sesión</a>
+        </div>
     </div>
     
-    <div class="results-container">
-        <h2 th:if="${param.cadena != null}">Resultados para: <span th:text="${param.cadena}"></span></h2>
-        
-        <!-- Mostrar mensaje cuando no hay resultados -->
-        <div class="no-results" th:if="${usuarios != null && usuarios.isEmpty()}">
-            No se encontraron usuarios que coincidan con tu búsqueda.
+    <div class="container">
+        <!-- Navegación -->
+        <div class="navegacion">
+            <a th:href="@{/main}" class="boton-link">← Volver al inicio</a>
         </div>
         
-        <!-- Lista de usuarios encontrados -->
-        <div th:if="${usuarios != null && !usuarios.isEmpty()}">
-            <div class="user-item" th:each="usuario : ${usuarios}">
-                <div class="user-info">
-                    <strong th:text="${'(' + usuario.getFullname() + ') ' + usuario.getUsername()}"></strong>
+        <div class="search-container">
+            <h2 class="search-title">Buscador de Usuarios</h2>
+            <form class="search-form" th:action="@{/buscador}" method="get">
+                <input 
+                    type="text" 
+                    name="cadena" 
+                    class="search-input" 
+                    placeholder="Buscar por nombre o usuario..." 
+                    th:value="${param.cadena}"
+                    required>
+                <button type="submit" class="search-button">Buscar</button>
+            </form>
+        </div>
+        
+        <div class="results-container">
+            <h2 class="results-header" th:if="${param.cadena != null}">Resultados para: <span th:text="${param.cadena}"></span></h2>
+            
+            <!-- Mostrar mensaje cuando no hay resultados -->
+            <div class="no-results" th:if="${usuarios != null && usuarios.isEmpty()}">
+                No se encontraron usuarios que coincidan con tu búsqueda.
+            </div>
+            
+            <!-- Lista de usuarios encontrados -->
+            <div th:if="${usuarios != null && !usuarios.isEmpty()}">
+                <div class="user-item" th:each="usuario : ${usuarios}">
+                    <div class="user-info">
+                        <strong th:text="${'(' + usuario.getFullname() + ') ' + usuario.getUsername()}"></strong>
+                    </div>
+                    <a th:href="@{/otroperfil(id=${usuario.getId()})}" class="view-profile-btn">Ver perfil</a>
                 </div>
-                <a th:href="@{/otroperfil(id=${usuario.getId()})}" class="view-profile-btn">Ver perfil</a>
             </div>
         </div>
     </div>
