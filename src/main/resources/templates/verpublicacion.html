@@ -421,43 +421,6 @@
         </div>
     </div>
 
-    <!-- Script para controlar modales -->
-    <script>
-        // Funciones para el modal de edición
-        function openEditModal() {
-            document.getElementById('editPublicationModal').style.display = 'flex';
-        }
-
-        function closeEditModal() {
-            document.getElementById('editPublicationModal').style.display = 'none';
-        }
-
-        // Funciones para el modal de confirmación de eliminación
-        function openDeleteModal() {
-            document.getElementById('deleteConfirmationModal').style.display = 'flex';
-        }
-
-        function closeDeleteModal() {
-            document.getElementById('deleteConfirmationModal').style.display = 'none';
-        }
-
-        // Cerrar modales al hacer clic fuera
-        window.onclick = function(event) {
-            var editModal = document.getElementById('editPublicationModal');
-            var deleteModal = document.getElementById('deleteConfirmationModal');
-
-            if (event.target === editModal) {
-                editModal.style.display = 'none';
-            }
-
-            if (event.target === deleteModal) {
-                deleteModal.style.display = 'none';
-            }
-        }
-
-        // Script existente para la funcionalidad de likes...
-    </script>
-
     <!-- Sección de comentarios -->
     <div class="comentarios-section">
         <h3>Comentarios (<span th:text="${comentarios != null ? comentarios.size() : 0}"></span>)</h3>
@@ -514,33 +477,39 @@
     </div>
 </div>
 
-<!-- Modal para editar publicación -->
-<div id="editPublicationModal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center;">
-    <div style="background-color: white; width: 500px; max-width: 90%; border-radius: 8px; padding: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
-        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e4e6eb; padding-bottom: 15px; margin-bottom: 15px;">
-            <h3 style="margin: 0;">Editar Publicación</h3>
-            <span style="font-size: 1.5rem; cursor: pointer; color: #65676b;" onclick="closeEditModal()">&times;</span>
-        </div>
-        <div style="max-height: 500px; overflow-y: auto;">
-            <form th:action="@{/publicacion/actualizar}" method="post">
-                <input type="hidden" name="idPublicacion" th:value="${publicacion.getId()}" />
-                <div style="margin-bottom: 15px;">
-                    <label for="nuevoContenido" style="display: block; margin-bottom: 5px; font-weight: bold;">Contenido:</label>
-                    <textarea id="nuevoContenido" name="nuevoContenido" rows="6" 
-                              style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;"
-                              th:text="${publicacion.getContent()}" required></textarea>
-                </div>
-                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 15px;">
-                    <button type="button" style="display: inline-block; padding: 8px 16px; border-radius: 6px; font-weight: bold; text-decoration: none; cursor: pointer; text-align: center; border: none; background-color: #e4e6eb; color: #050505;" onclick="closeEditModal()">Cancelar</button>
-                    <button type="submit" style="display: inline-block; padding: 8px 16px; border-radius: 6px; font-weight: bold; text-decoration: none; cursor: pointer; text-align: center; border: none; background-color: #1877f2; color: white;">Guardar cambios</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
 <!-- Añadir script para controlar el modal -->
 <script>
+    // Funciones para el modal de edición
+        function openEditModal() {
+            document.getElementById('editPublicationModal').style.display = 'flex';
+        }
+
+        function closeEditModal() {
+            document.getElementById('editPublicationModal').style.display = 'none';
+        }
+
+        // Funciones para el modal de confirmación de eliminación
+        function openDeleteModal() {
+            document.getElementById('deleteConfirmationModal').style.display = 'flex';
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteConfirmationModal').style.display = 'none';
+        }
+
+        // Cerrar modales al hacer clic fuera
+        window.onclick = function(event) {
+            var editModal = document.getElementById('editPublicationModal');
+            var deleteModal = document.getElementById('deleteConfirmationModal');
+
+            if (event.target === editModal) {
+                editModal.style.display = 'none';
+            }
+
+            if (event.target === deleteModal) {
+                deleteModal.style.display = 'none';
+            }
+        }
     // Funciones para controlar el modal de edición
     function openEditModal() {
         document.getElementById('editPublicationModal').style.display = 'flex';
